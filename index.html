@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
+<meta name="app-version" content="1798151137">
 <title>اجنده تسجل العملاء</title><style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#5B2D90;padding:42px 8px 8px;color:#000}
@@ -646,5 +647,18 @@ showDB(true);}}catch(e){}})();
 </script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+<script>
+/* لو النسخة المحفوظة على الموبايل قديمة والنت شغال، يجيب الجديدة لوحده */
+(function checkUpdate(){
+ if(!navigator.onLine)return;
+ var cur=(document.querySelector('meta[name="app-version"]')||{}).content;
+ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+  var m=t.match(/name="app-version" content="(\d+)"/);
+  if(m&&cur&&m[1]!==cur&&!sessionStorage.getItem('upd'+m[1])){
+   sessionStorage.setItem('upd'+m[1],'1');location.reload();
+  }
+ }).catch(function(){});
+})();
 </script>
 </body></html>
