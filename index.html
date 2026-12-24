@@ -656,7 +656,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
   var m=t.match(/name="app-version" content="(\d+)"/);
   if(m&&cur&&m[1]!==cur&&!sessionStorage.getItem('upd'+m[1])){
-   sessionStorage.setItem('upd'+m[1],'1');location.reload();
+   sessionStorage.setItem('upd'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);
   }
  }).catch(function(){});
 })();
