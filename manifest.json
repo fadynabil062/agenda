@@ -1,0 +1,17 @@
+{
+  "name": "اجنده العملاء WE",
+  "short_name": "الاجنده",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#5B2D90",
+  "theme_color": "#5B2D90",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
