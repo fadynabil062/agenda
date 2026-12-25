@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798192298"><meta charset="UTF-8">
+<meta name="app-version" content="1798193715"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -780,4 +780,58 @@ function approveDel(reqId){var a=deleteApprovals.find(function(x){return String(
 function rejectDel(reqId){sendSheet({action:'delete',id:reqId});deleteApprovals=deleteApprovals.filter(function(x){return String(x.reqId)!==String(reqId);});updateReqBadge();renderDelApprovals();}
 </script>
 <script>try{sessionStorage.removeItem('appliedVer');}catch(e){}</script>
+<script>
+function runOp(btn,label,items,step,finish){
+ if(btn._op)return;
+ var box=document.createElement('div');
+ box.style.cssText='display:flex;gap:8px;align-items:stretch;margin:8px 0;width:100%';
+ var prog=document.createElement('div');
+ prog.style.cssText='flex:1;background:#141217;color:#ffffff;border:1px solid #8ec9f7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;padding:10px 6px;text-align:center';
+ var pauseBtn=document.createElement('button');pauseBtn.type='button';pauseBtn.textContent='⏸ إيقاف مؤقت';
+ pauseBtn.style.cssText='flex:1;background:#8ec9f7;color:#000;margin:0';
+ var stopBtn=document.createElement('button');stopBtn.type='button';stopBtn.textContent='⏹ إيقاف';
+ stopBtn.style.cssText='flex:1;background:#c00;color:#fff;margin:0';
+ box.appendChild(prog);box.appendChild(pauseBtn);box.appendChild(stopBtn);
+ btn.style.display='none';btn.parentNode.insertBefore(box,btn.nextSibling);
+ var op={i:0,paused:false,stopped:false,timer:null};btn._op=op;
+ function cleanup(msg){clearTimeout(op.timer);box.remove();btn._op=null;btn.style.display='';btn.textContent=msg;setTimeout(function(){btn.textContent=label;},1800);}
+ function tick(){
+  if(op.stopped){cleanup('اتوقف ⏹');return;}
+  if(op.paused)return;
+  if(op.i>=items.length){finish();cleanup(label==='نسخ كل البيانات'?'اتنسخ الكل ✓':'اتحذف الكل ✓');return;}
+  step(items[op.i],op.i);op.i++;
+  prog.textContent=(label==='نسخ كل البيانات'?'جاري النسخ ':'جاري الحذف ')+op.i+' من '+items.length;
+  op.timer=setTimeout(tick,25);
+ }
+ pauseBtn.onclick=function(){
+  op.paused=!op.paused;
+  pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';
+  if(!op.paused)tick();
+ };
+ stopBtn.onclick=function(){op.stopped=true;op.paused=false;tick();};
+ prog.textContent=(label==='نسخ كل البيانات'?'جاري النسخ 0 من ':'جاري الحذف 0 من ')+items.length;
+ tick();
+}
+function clientText(c){return 'اسم العميل: '+(c.name||'')+'\nالعنوان: '+(c.address||'')+'\nالرقم الارضي: '+(c.landline||'')+'\nرقم التليفون: '+(c.phone||'')+'\nكابينه: '+(c.cabinet||'')+'\nبوكس: '+(c.box||'')+'\nترمينال: '+(c.terminal||'')+'\nدخل: '+(c.dakhl||'')+'\nبورت: '+(c.port||'')+' ('+(c.portType==='zte'?'ZTE':'هواوي')+')\n'+(c.mesh||'')+'\nملاحظات: '+(c.notes||'')+'\nتاريخ الحفظ: '+(c.date||'');}
+function copyAll(btn){
+ var cs=getClients().slice();
+ if(!cs.length){btn.textContent='لا يوجد بيانات';setTimeout(function(){btn.textContent='نسخ كل البيانات';},1500);return;}
+ var parts=[];
+ runOp(btn,'نسخ كل البيانات',cs,function(c){parts.push(clientText(c));},function(){
+  var txt=parts.join('\n----------------\n');
+  function fb(){var t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.focus();t.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(t);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(fb);else fb();
+ });
+}
+function deleteAll(btn){
+ if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='تأكيد حذف الكل';setTimeout(function(){if(!btn._op){btn.dataset.confirm='';btn.textContent='حذف كل البيانات';}},3000);return;}
+ btn.dataset.confirm='';
+ var ids=getClients().map(function(c){return c.id;});
+ if(!ids.length){btn.textContent='لا يوجد بيانات';setTimeout(function(){btn.textContent='حذف كل البيانات';},1500);return;}
+ runOp(btn,'حذف كل البيانات',ids,function(id){
+  setClients(getClients().filter(function(c){return c.id!==id;}));
+ },function(){render();});
+ var iv=setInterval(function(){render();if(!btn._op)clearInterval(iv);},600);
+}
+</script>
 </body></html>
