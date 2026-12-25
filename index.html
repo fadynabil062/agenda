@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798239589"><meta charset="UTF-8">
+<meta name="app-version" content="1798242589"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -601,11 +601,29 @@ var a=t.indexOf('('),b=t.lastIndexOf(')');ok(JSON.parse(t.slice(a+1,b))||[]);
 }).catch(function(){fail('طريقة 2');});
 setTimeout(function(){if(!done&&errs.length<2)fail('انتهت المهلة');},20000);}}
 var searchTimer=null;
-function fetchDB(cb){var done=false;function ok(db){if(done)return;done=true;try{localStorage.setItem('dbCache',JSON.stringify(db));}catch(e){}splitDB(db);cb(true);}
-window.sheetCallback=function(db){ok(db);};
-var sc=document.createElement('script');sc.src=SHEET_URL+'?callback=sheetCallback&t='+Date.now();document.body.appendChild(sc);
-fetch(SHEET_URL+'?callback=sheetCallback&t='+(Date.now()+1)).then(function(r){return r.text();}).then(function(t){var a=t.indexOf('('),b=t.lastIndexOf(')');ok(JSON.parse(t.slice(a+1,b))||[]);}).catch(function(){});
-setTimeout(function(){if(!done)cb(false);},8000);}
+var _fetchDBPromise=null;
+function fetchDB(cb){
+ if(_fetchDBPromise){_fetchDBPromise.then(function(ok){cb(ok);});return;}
+ _fetchDBPromise=new Promise(function(resolve){
+  var done=false;
+  function ok(db){if(done)return;done=true;try{localStorage.setItem('dbCache',JSON.stringify(db));}catch(e){}splitDB(db);resolve(true);}
+  function fail(){if(done)return;done=true;resolve(false);}
+  var ctrl=('AbortController' in window)?new AbortController():null;
+  var to=setTimeout(function(){if(ctrl)ctrl.abort();jsonp();},7000);
+  function jsonp(){
+   if(done)return;
+   window.sheetCallback=function(db){clearTimeout(to);ok(db);};
+   var sc=document.createElement('script');sc.src=SHEET_URL+'?callback=sheetCallback&t='+Date.now();
+   sc.onerror=function(){fail();};document.body.appendChild(sc);
+   setTimeout(fail,8000);
+  }
+  fetch(SHEET_URL+'?callback=sheetCallback&t='+Date.now(),ctrl?{signal:ctrl.signal}:undefined)
+   .then(function(r){return r.text();})
+   .then(function(tx){clearTimeout(to);var a=tx.indexOf('('),b=tx.lastIndexOf(')');ok(JSON.parse(tx.slice(a+1,b))||[]);})
+   .catch(function(){clearTimeout(to);jsonp();});
+ });
+ _fetchDBPromise.then(function(ok){_fetchDBPromise=null;cb(ok);});
+}
 function searchRender(){var q=val('search').trim();if(!q){render();return;}document.getElementById('list').innerHTML='<div style="text-align:center;color:#ffffff;font-size:16px;font-weight:bold;padding:28px 12px">جاري البحث في قاعدة العملاء...</div>';clearTimeout(searchTimer);
 try{if(!sheetDB.length){var _c=JSON.parse(localStorage.getItem('dbCache')||'null');if(_c&&_c.length)splitDB(_c);}}catch(e){}render();searchTimer=setTimeout(function(){document.getElementById('list').innerHTML='<div style="text-align:center;color:#ffffff;font-size:16px;font-weight:bold;padding:28px 12px;letter-spacing:.5px">جاري البحث في قاعدة العملاء...</div>';
 fetchDB(function(){render();});},600);}
@@ -707,7 +725,7 @@ render();
 <button type="button" onclick="closeLock()" style="width:100%;margin-top:8px">إلغاء</button>
 </div>
 <div id="dbView" style="display:none;position:relative;padding-top:4px"><button type="button" onclick="askLogout()" style="position:absolute;left:0;top:0;background:#fff;color:#000;border:2px solid #000;border-radius:12px;width:44px;height:44px;font-size:18px;font-weight:bold;line-height:1;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer">✕</button><div id="logoutBox" onclick="if(event.target===this)cancelLogout()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3600;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:14px;padding:22px;max-width:340px;width:100%;text-align:center;animation:lockSlide .3s ease"><div style="font-size:20px;font-weight:bold;margin-bottom:18px">هل تريد تسجيل الخروج؟</div><div style="display:flex;gap:10px"><button type="button" onclick="confirmLogout()" style="flex:1;background:#c00;color:#fff">نعم</button><button type="button" onclick="cancelLogout()" style="flex:1;background:#000;color:#fff">لا</button></div></div></div>
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button type="button" onclick="toggleAdminMenu2()" style="background:#000;color:#fff;border:2px solid #000;border-radius:10px;padding:6px 14px;font-size:22px;line-height:1">☰ <span id="reqBadge" style="display:none;background:#c00;color:#fff;border-radius:50%;padding:2px 8px;font-size:14px">0</span></button></div><div style="position:relative"><h2 id="dbTitle" style="text-align:center;color:#fff;background:#000;border:2px solid #000;border-radius:10px;padding:10px;margin:0 0 12px">قاعده البيانات</h2></div><button type="button" id="importBtn" onclick="document.getElementById('excelFile').click()" style="width:100%;margin:8px 0;background:#1a7f37;color:#fff">استيراد ملف اكسيل</button>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button type="button" onclick="toggleAdminMenu2()" style="background:#000;color:#fff;border:2px solid #000;border-radius:10px;padding:6px 14px;font-size:22px;line-height:1">☰ <span id="reqBadge" style="display:none;background:#c00;color:#fff;border-radius:50%;padding:2px 8px;font-size:14px">0</span></button></div><div style="position:relative"><h2 id="dbTitle" style="text-align:center;color:#fff;background:#000;border:2px solid #000;border-radius:10px;padding:10px;margin:0 0 12px">قاعده البيانات</h2></div><button type="button" id="importBtn" onclick="showImportFloat();document.getElementById('excelFile').click()" style="width:100%;margin:8px 0;background:#1a7f37;color:#fff">استيراد ملف اكسيل</button>
 <button type="button" onclick="makeBackupExcel()" style="width:100%;margin:8px 0;background:#000;color:#fff">نسخة احتياطية اكسيل</button><input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcel(this)"><button type="button" id="deleteAllBtn" onclick="deleteAll(this)" style="width:100%;margin:8px 0;background:#c00;color:#fff">حذف كل البيانات</button>
 <button type="button" onclick="deleteAllDB(this)" style="width:100%;background:#000;color:#fff;margin-bottom:8px">حذف بيانات قاعده العملاء</button><div id="selBarDB" style="display:none;gap:8px;margin-bottom:8px"><button type="button" onclick="toggleSelectAll('sel-db',this)" style="flex:0 0 52px;background:#8ec9f7;color:#fff;font-size:20px">☑</button><button type="button" onclick="copySelected('sel-db',this)" style="flex:1;background:#000;color:#fff">نسخ المحدد</button><button type="button" onclick="deleteSelectedDB(this)" style="flex:1;background:#c00;color:#fff">حذف المحدد</button><button type="button" onclick="hideSelBar('selBarDB')" style="flex:0 0 40px;background:transparent;color:#fff;font-size:20px;padding:6px">×</button></div><div id="dbCount" style="text-align:center;color:#ffffff;font-weight:bold;font-size:18px;margin:8px 0"></div><div id="dbList"></div>
 
@@ -1289,7 +1307,7 @@ window.makeBackupExcel=function(){
   }catch(e){}
  }
  window.purgeImportedFromMain=purgeImportedFromMain;
- window.syncExternalDB=async function(){var ok=await fetchExternal();if(ok){purgeImportedFromMain();renderDB(sheetDB);setCount();}return ok;};
+ window.syncExternalDB=async function(light){var ok=await fetchExternal();if(ok){setCount();if(!light){purgeImportedFromMain();renderDB(sheetDB);}}return ok;};
  setTimeout(purgeImportedFromMain,800);try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('importedFile_')===0)localStorage.removeItem(k);});}catch(e){}
  // single send only (was fetch + form = double / lost under load)
  window.sendSheetRaw=function(data){try{var fd=new FormData();fd.append('payload',JSON.stringify(data));return fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:fd}).catch(function(){});}catch(e){return Promise.resolve();}};
@@ -1324,11 +1342,30 @@ window.makeBackupExcel=function(){
  window.importExcel=async function(inp){
   var f=inp.files[0];inp.value='';if(!f)return;
   var btn=document.getElementById('importBtn');
-  btn.textContent='استيراد ملف اكسيل: '+f.name;
+  btn.textContent='استيراد ملف اكسيل: '+f.name;var _ib=document.getElementById('importFloatBar');if(_ib)_ib.dataset.started='1';
   var paused=false,stopped=false,bar=null,prog=null,pauseBtn=null;
   function cleanupBar(){if(bar)bar.remove();bar=null;btn.textContent='استيراد ملف اكسيل';window._dbBusy=Math.max(0,(window._dbBusy||1)-1);}
   async function waitWhilePaused(){while(paused&&!stopped)await wait(200);}
   try{
+  bar=document.getElementById('importFloatBar');
+  if(bar){prog=bar.children[0];pauseBtn=bar.children[1];var stopBtn0=bar.children[2];
+   pauseBtn.onclick=function(){paused=!paused;pauseBtn.textContent=paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
+   stopBtn0.onclick=function(){stopped=true;paused=false;};
+  }else{
+  bar=document.createElement('div');bar.id='importFloatBar';
+   bar.style.cssText='position:fixed;bottom:16px;left:12px;right:12px;z-index:99995;background:rgba(35,32,40,.97);padding:8px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.5);display:flex;gap:8px;align-items:stretch;animation:selBarIn .35s ease both';
+   prog=document.createElement('div');
+   prog.style.cssText='flex:1.4;background:#141217;color:#fff;border:1px solid #8ec9f7;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;padding:10px 6px;text-align:center';
+   prog.textContent='تم إضافة 0 من أصل ...';
+   pauseBtn=document.createElement('button');pauseBtn.type='button';pauseBtn.textContent='⏸ إيقاف مؤقت';
+   pauseBtn.style.cssText='flex:1;background:#8ec9f7;color:#000;margin:0;font-size:13px;padding:10px 6px;border-radius:999px;font-weight:bold';
+   var stopBtn=document.createElement('button');stopBtn.type='button';stopBtn.textContent='⏹ إيقاف';
+   stopBtn.style.cssText='flex:1;background:#c00;color:#fff;margin:0;font-size:13px;padding:10px 6px;border-radius:999px;font-weight:bold';
+   bar.appendChild(prog);bar.appendChild(pauseBtn);bar.appendChild(stopBtn);
+   document.body.appendChild(bar);window._dbBusy=(window._dbBusy||0)+1;
+   pauseBtn.onclick=function(){paused=!paused;pauseBtn.textContent=paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
+   stopBtn.onclick=function(){stopped=true;paused=false;};
+  }
    await Promise.race([syncExternalDB(),wait(2500)]);
    if(!sheetDB.length){try{var _c=JSON.parse(localStorage.getItem('dbCache')||'null');if(_c&&_c.length)splitDB(_c);}catch(e){}}
    var buf=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=rej;fr.readAsArrayBuffer(f);}),rows;
@@ -1345,26 +1382,13 @@ window.makeBackupExcel=function(){
      c.mesh=meshFor(c.port,c.portType);
      if(keyOf(c)!=='|'&&exist[keyOf(c)]){already++;return;}exist[keyOf(c)]=1;added.push(c);})(row);
    }
-   // floating menu
-   bar=document.createElement('div');bar.id='importFloatBar';
-   bar.style.cssText='position:fixed;bottom:16px;left:12px;right:12px;z-index:99995;background:rgba(35,32,40,.97);padding:8px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.5);display:flex;gap:8px;align-items:stretch;animation:selBarIn .35s ease both';
-   prog=document.createElement('div');
-   prog.style.cssText='flex:1.4;background:#141217;color:#fff;border:1px solid #8ec9f7;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;padding:10px 6px;text-align:center';
-   pauseBtn=document.createElement('button');pauseBtn.type='button';pauseBtn.textContent='⏸ إيقاف مؤقت';
-   pauseBtn.style.cssText='flex:1;background:#8ec9f7;color:#000;margin:0;font-size:13px;padding:10px 6px;border-radius:999px;font-weight:bold';
-   var stopBtn=document.createElement('button');stopBtn.type='button';stopBtn.textContent='⏹ إيقاف';
-   stopBtn.style.cssText='flex:1;background:#c00;color:#fff;margin:0;font-size:13px;padding:10px 6px;border-radius:999px;font-weight:bold';
-   bar.appendChild(prog);bar.appendChild(pauseBtn);bar.appendChild(stopBtn);
-   document.body.appendChild(bar);window._dbBusy=(window._dbBusy||0)+1;
-   pauseBtn.onclick=function(){paused=!paused;pauseBtn.textContent=paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
-   stopBtn.onclick=function(){stopped=true;paused=false;};
    var sent=[],verified=already;
    function showProg(){if(prog)prog.textContent='تم إضافة '+verified+' من أصل '+sheetTotal;}
    showProg();
    async function verifySent(){
      for(var a=0;a<3&&!stopped;a++){
        await waitWhilePaused();if(stopped)break;
-       await wait(600);await syncExternalDB();
+       await wait(600);await syncExternalDB(true);
        var have={};sheetDB.forEach(function(x){have[String(x.id)]=1;have[keyOf(x)]=1;});
        var missing=sent.filter(function(c){return !have[String(c.id)]&&!have[keyOf(c)];});
        verified=already+(sent.length-missing.length);showProg();
@@ -1383,7 +1407,7 @@ window.makeBackupExcel=function(){
    if(!stopped){
      for(var round=0;round<8&&!stopped;round++){
        await waitWhilePaused();if(stopped)break;
-       await wait(700);await syncExternalDB();
+       await wait(700);await syncExternalDB(true);
        var have2={};sheetDB.forEach(function(x){have2[String(x.id)]=1;have2[keyOf(x)]=1;});
        var missing2=added.filter(function(c){return !have2[String(c.id)]&&!have2[keyOf(c)];});
        verified=already+(added.length-missing2.length);showProg();
@@ -1483,5 +1507,25 @@ window.makeBackupExcel=function(){
  };
  x.parentNode.insertBefore(r,x.nextSibling);
 })();
+</script>
+<script>
+window.showImportFloat=function(){
+ if(document.getElementById('importFloatBar'))return;
+ var bar=document.createElement('div');bar.id='importFloatBar';
+ bar.style.cssText='position:fixed;bottom:16px;left:12px;right:12px;z-index:999999;background:rgba(35,32,40,.97);padding:8px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.5);display:flex;gap:8px;align-items:stretch';
+ var prog=document.createElement('div');prog.textContent='تم إضافة 0 من أصل ...';
+ prog.style.cssText='flex:1.4;background:#141217;color:#fff;border:1px solid #8ec9f7;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;padding:10px 6px;text-align:center';
+ var pb=document.createElement('button');pb.type='button';pb.textContent='⏸ إيقاف مؤقت';
+ pb.style.cssText='flex:1;background:#8ec9f7;color:#000;margin:0;font-size:13px;padding:10px 6px;border-radius:999px;font-weight:bold';
+ var sb=document.createElement('button');sb.type='button';sb.textContent='⏹ إيقاف';
+ sb.style.cssText='flex:1;background:#c00;color:#fff;margin:0;font-size:13px;padding:10px 6px;border-radius:999px;font-weight:bold';
+ sb.onclick=function(){bar.remove();var b=document.getElementById('importBtn');if(b)b.textContent='استيراد ملف اكسيل';};
+ bar.appendChild(prog);bar.appendChild(pb);bar.appendChild(sb);
+ document.body.appendChild(bar);
+ // if user cancels file picker, remove bar
+ var inp=document.getElementById('excelFile');
+ function onFocus(){setTimeout(function(){if(!inp.files||!inp.files.length){var bb=document.getElementById('importFloatBar');if(bb&&bb.dataset.started!=='1')bb.remove();}window.removeEventListener('focus',onFocus);},600);}
+ window.addEventListener('focus',onFocus);
+};
 </script>
 </body></html>
