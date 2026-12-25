@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798210489"><meta charset="UTF-8">
+<meta name="app-version" content="1798211202"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -948,8 +948,8 @@ deleteAllDB=function(btn){
   };
  }
  window.addEventListener('popstate',function(){if(dbOpen()){try{history.pushState({db:1},'');}catch(e){}}});
- document.addEventListener('visibilitychange',function(){if(document.hidden)logoutDB();});
- window.addEventListener('pagehide',logoutDB);
+ document.addEventListener('visibilitychange',function(){if(document.hidden&&!window.__activeOp&&!(window.__filePick&&Date.now()-window.__filePick<120000))logoutDB();});
+ window.addEventListener('pagehide',function(){if(!window.__activeOp&&!(window.__filePick&&Date.now()-window.__filePick<120000))logoutDB();});
 })();
 </script>
 <script>
@@ -1086,5 +1086,24 @@ deleteAllDB=function(btn){
  var origShowDB=window.showDB;
  if(typeof origShowDB==='function')window.showDB=function(i){origShowDB(i);setTimeout(function(){guard(document.getElementById('lockBox'));var b=document.getElementById('lockBox');if(b&&b.scrollTop<1)b.scrollTop=1;},400);};
 })();
+</script>
+<script>
+/*ptrDbKeep*/
+setInterval(function(){
+ var b=document.getElementById('lockBox');
+ if(b&&b.style.display!=='none'){
+  if(document.body.scrollTop<1)document.body.scrollTop=1;
+  if(b.scrollTop<1)b.scrollTop=1;
+ }
+},400);
+</script>
+<script>
+/*filePickMark + hideDbBtnsOutside*/
+document.addEventListener('click',function(e){if(e.target&&e.target.type==='file')window.__filePick=Date.now();},true);
+document.addEventListener('change',function(e){if(e.target&&e.target.type==='file')window.__filePick=Date.now();},true);
+setInterval(function(){
+ var b=document.getElementById('lockBox'),open=b&&b.style.display!=='none';
+ ['importBtn','deleteAllBtn'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.visibility=open?'':'hidden';});
+},300);
 </script>
 </body></html>
