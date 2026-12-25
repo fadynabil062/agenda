@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798217695"><meta charset="UTF-8">
+<meta name="app-version" content="1798218188"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -948,8 +948,8 @@ deleteAllDB=function(btn){
   };
  }
  window.addEventListener('popstate',function(){if(dbOpen()){try{history.pushState({db:1},'');}catch(e){}}});
- document.addEventListener('visibilitychange',function(){if(document.hidden&&!window.__activeOp&&!(window.__filePick&&Date.now()-window.__filePick<120000))logoutDB();});
- window.addEventListener('pagehide',function(){if(!window.__activeOp&&!(window.__filePick&&Date.now()-window.__filePick<120000))logoutDB();});
+ document.addEventListener('visibilitychange',function(){if(false&&document.hidden&&!window.__activeOp&&!(window.__filePick&&Date.now()-window.__filePick<120000))logoutDB();});
+ window.addEventListener('pagehide',function(){if(false&&!window.__activeOp&&!(window.__filePick&&Date.now()-window.__filePick<120000))logoutDB();});
 })();
 </script>
 <script>
@@ -1028,7 +1028,7 @@ deleteAllDB=function(btn){
   };
  }
  document.addEventListener('visibilitychange',function(){
-  if(document.hidden){try{sessionStorage.removeItem('dbSession');}catch(e){}}
+  
  });
  try{
   if(sessionStorage.getItem('dbSession')==='1'){
@@ -1123,5 +1123,20 @@ deleteAllDB=function(btn){
  var ids=sheetDB.map(function(c){return String(c.id);});
  deleteManyDB(ids,btn,'حذف بيانات قاعده العملاء');
 };
+</script>
+<script>
+/*dbStayUntilLogout*/
+(function(){
+ var origShowDB=window.showDB;
+ if(typeof origShowDB==='function')window.showDB=function(i){try{localStorage.setItem('dbSession','1');}catch(e){}origShowDB(i);};
+ var origConfirm=window.confirmLogout;
+ if(typeof origConfirm==='function')window.confirmLogout=function(){try{localStorage.removeItem('dbSession');sessionStorage.removeItem('dbSession');}catch(e){}origConfirm();};
+ try{
+  if(localStorage.getItem('dbSession')==='1'){
+   var d=document.getElementById('dbView');
+   if(!d||d.style.display==='none')window.showDB(true);
+  }
+ }catch(e){}
+})();
 </script>
 </body></html>
