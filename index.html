@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798164786"><meta charset="UTF-8">
+<meta name="app-version" content="1798165074"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -8,7 +8,7 @@
 (function(){
  var cur=(document.querySelector('meta[name="app-version"]')||{}).content||'0';
  function applyHtml(t,ver){
-  if(sessionStorage.getItem('appliedVer')===ver)return;
+  
   sessionStorage.setItem('appliedVer',ver);
   var doc=new DOMParser().parseFromString(t,'text/html');
   var up=doc.querySelector('#updater'); if(up)up.remove();
@@ -774,4 +774,5 @@ function renderDelApprovals(){var list=document.getElementById('delApprovalsList
 function approveDel(reqId){var a=deleteApprovals.find(function(x){return String(x.reqId)===String(reqId);});if(!a)return;sendSheet({action:'delete',id:a.client.id});sheetDB=sheetDB.filter(function(c){return String(c.id)!==String(a.client.id);});setClients(getClients().filter(function(c){return String(c.id)!==String(a.client.id);}));deleteApprovals=deleteApprovals.filter(function(x){return String(x.reqId)!==String(reqId);});setTimeout(function(){sendSheet({action:'delete',id:reqId});},800);updateReqBadge();renderDelApprovals();render();}
 function rejectDel(reqId){sendSheet({action:'delete',id:reqId});deleteApprovals=deleteApprovals.filter(function(x){return String(x.reqId)!==String(reqId);});updateReqBadge();renderDelApprovals();}
 </script>
+<script>try{sessionStorage.removeItem('appliedVer');}catch(e){}</script>
 </body></html>
