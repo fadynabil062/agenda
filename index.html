@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798189301"><meta charset="UTF-8">
+<meta name="app-version" content="1798190017"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -581,9 +581,9 @@ window.sheetCallback=function(db){ok(db);};
 var sc=document.createElement('script');sc.src=SHEET_URL+'?callback=sheetCallback&t='+Date.now();document.body.appendChild(sc);
 fetch(SHEET_URL+'?callback=sheetCallback&t='+(Date.now()+1)).then(function(r){return r.text();}).then(function(t){var a=t.indexOf('('),b=t.lastIndexOf(')');ok(JSON.parse(t.slice(a+1,b))||[]);}).catch(function(){});
 setTimeout(function(){if(!done)cb(false);},15000);}
-function searchRender(){render();var q=val('search').trim();if(!q)return;clearTimeout(searchTimer);
+function searchRender(){var q=val('search').trim();if(!q){render();return;}document.getElementById('list').innerHTML='<div style="text-align:center;color:#ffffff;font-size:22px;font-weight:bold;padding:28px 12px">جاري البحث في قاعدة العملاء...</div>';clearTimeout(searchTimer);
 searchTimer=setTimeout(function(){document.getElementById('list').innerHTML='<div style="text-align:center;color:#ffffff;font-size:22px;font-weight:bold;padding:28px 12px;letter-spacing:.5px">جاري البحث في قاعدة العملاء...</div>';
-fetchDB(function(){render();});},600);}
+if(sheetDB.length){render();fetchDB(function(){if(val('search').trim())render();});}else{fetchDB(function(){render();});}},600);}
 
 function meshFor(port,type){var p=parseInt(port,10);if(!p||p<1)return '';var mesh=Math.floor((p-1)/16)+1,on=(p-1)%16;if(String(type).toLowerCase().indexOf('zte')>-1)on++;return 'مشط '+mesh+'\nعلى '+on;}
 
@@ -637,7 +637,7 @@ closeLock();editClient(id);window.scrollTo(0,0);}
 function deleteFromDB(id,btn){if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='تأكيد الحذف';setTimeout(function(){btn.dataset.confirm='';btn.textContent='حذف';},3000);return;}
 sendSheet({action:'delete',id:id});sheetDB=sheetDB.filter(function(x){return x.id!==id;});
 setClients(getClients().filter(function(x){return x.id!==id;}));render();renderDB(sheetDB);}
-function render(){setTimeout(updateSelBars,0);var q=toEnglishDigits(val('search')).toLowerCase(),cs=getClients();if(!q)cs=cs.filter(function(c){return c.local!==0;});if(q&&sheetDB.length){var ids={};cs.forEach(function(c){ids[c.id]=1;});sheetDB.forEach(function(c){if(!ids[c.id])cs.push(c);});}if(q)cs=cs.filter(function(c){return[c.name,c.landline,c.address,c.phone,c.notes].some(function(v){return String(v||'').toLowerCase().includes(q);});});var list=document.getElementById('list');if(!cs.length){list.innerHTML='<div class="empty">لا يوجد عملاء</div>';return;}var groups={},order=[];cs.forEach(function(c){var k=monthKey(c);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(c);});list.innerHTML=order.map(function(k){return '<div class="month-box" style="background:#232028;border-radius:12px;padding:12px;margin:14px 0"><h2 style="text-align:center;margin:4px 0 10px;background:#000;color:#fff;border:2px solid #000;border-radius:8px;padding:8px">'+monthLabel(k)+'</h2><button type="button" onclick="copyMonth(\''+k+'\',this)" style="width:100%;background:#000;color:#fff;margin-bottom:10px">نسخ بيانات الشهر</button>'+groups[k].map(function(c){return '<div class="client'+(c.id===lastSavedId?' new-client':'')+'" data-client-id="'+c.id+'">'
+function render(){setTimeout(updateSelBars,0);var q=toEnglishDigits(val('search')).toLowerCase(),cs=getClients();if(!q)cs=cs.filter(function(c){return c.local!==0;});if(q&&sheetDB.length){var ids={};cs.forEach(function(c){ids[c.id]=1;});sheetDB.forEach(function(c){if(!ids[c.id])cs.push(c);});}if(q)cs=cs.filter(function(c){return[c.name,c.landline,c.address,c.phone,c.notes].some(function(v){return String(v||'').toLowerCase().includes(q);});});var list=document.getElementById('list');if(!cs.length){list.innerHTML='<div class="empty" style="text-align:center;color:#ffffff;font-size:22px;font-weight:bold;padding:28px 12px">لا يوجد عملاء</div>';return;}var groups={},order=[];cs.forEach(function(c){var k=monthKey(c);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(c);});list.innerHTML=order.map(function(k){return '<div class="month-box" style="background:#232028;border-radius:12px;padding:12px;margin:14px 0"><h2 style="text-align:center;margin:4px 0 10px;background:#000;color:#fff;border:2px solid #000;border-radius:8px;padding:8px">'+monthLabel(k)+'</h2><button type="button" onclick="copyMonth(\''+k+'\',this)" style="width:100%;background:#000;color:#fff;margin-bottom:10px">نسخ بيانات الشهر</button>'+groups[k].map(function(c){return '<div class="client'+(c.id===lastSavedId?' new-client':'')+'" data-client-id="'+c.id+'">'
 +'<div class="cname" style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="sel-main" onchange="updateSelBars()" value="'+c.id+'" style="width:24px;height:24px;flex:none"><span><b>اسم العميل:</b> '+esc(c.name)+'</span></div>'
 +'<div class="cgrid"><div class="citem wide"><b>العنوان:</b> '+esc(c.address)+'</div>'
 +'<div class="citem wide telbox" data-num="'+onlyNumbers(c.landline)+'"><b>الرقم الارضي:</b> <a class="tel" href="tel:'+onlyNumbers(c.landline)+'">'+esc(c.landline)+'</a> <a class="callbtn" href="tel:'+onlyNumbers(c.landline)+'">📞 اتصال</a></div>'
@@ -777,4 +777,5 @@ function approveDel(reqId){var a=deleteApprovals.find(function(x){return String(
 function rejectDel(reqId){sendSheet({action:'delete',id:reqId});deleteApprovals=deleteApprovals.filter(function(x){return String(x.reqId)!==String(reqId);});updateReqBadge();renderDelApprovals();}
 </script>
 <script>try{sessionStorage.removeItem('appliedVer');}catch(e){}</script>
+<script>/*preloadDB*/setTimeout(function(){try{if(navigator.onLine&&!sheetDB.length)fetchDB(function(){});}catch(e){}},800);</script>
 </body></html>
