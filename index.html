@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798221876"><meta charset="UTF-8">
+<meta name="app-version" content="1798222439"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1053,7 +1053,7 @@ deleteAllDB=function(btn){
  window.addEventListener('pagehide',function(){if(dbOpen()){try{localStorage.setItem('dbRefreshAt',String(Date.now()));}catch(e){}}});
  try{
   var at=parseInt(localStorage.getItem('dbRefreshAt')||'0',10);
-  if(localStorage.getItem('dbSession')==='1'&&at&&Date.now()-at<20000){
+  if(false){
    var d=document.getElementById('dbView');
    if(!d||d.style.display==='none')window.showDB(true);
   }
@@ -1131,7 +1131,7 @@ deleteAllDB=function(btn){
  var origConfirm=window.confirmLogout;
  if(typeof origConfirm==='function')window.confirmLogout=function(){try{localStorage.removeItem('dbSession');sessionStorage.removeItem('dbSession');}catch(e){}origConfirm();};
  try{
-  if(localStorage.getItem('dbSession')==='1'){
+  if(false){
    var d=document.getElementById('dbView');
    if(!d||d.style.display==='none')window.showDB(true);
   }
@@ -1193,5 +1193,21 @@ window.confirmLogout=function(){
  var b=document.getElementById(id);
  if(b){document.body.appendChild(b);b.style.zIndex='99990';}
 });
+</script>
+<script>
+/*selBarPageFix: each page has its own floating menu*/
+setInterval(function(){
+ var inDB=document.body.classList.contains('db-open');
+ var main=document.getElementById('selBarMain'),db=document.getElementById('selBarDB');
+ function sync(bar,cls,active){
+  if(!bar)return;
+  var n=document.querySelectorAll('.'+cls+':checked').length;
+  if(active&&n>0){bar.classList.remove('hiding');bar.style.display='flex';}
+  else if(bar.style.display==='flex'){bar.dataset.shown='';bar.style.display='none';}
+ }
+ sync(main,'sel-main',!inDB);
+ sync(db,'sel-db',inDB);
+},250);
+try{localStorage.removeItem('dbSession');sessionStorage.removeItem('dbSession');}catch(e){}
 </script>
 </body></html>
