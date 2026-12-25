@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798190920"><meta charset="UTF-8">
+<meta name="app-version" content="1798192298"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -429,12 +429,14 @@ btn.textContent='جاري قراءة الملف...';
 try{var buf=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=rej;fr.readAsArrayBuffer(f);}),rows;
 if(/\.csv$/i.test(f.name))rows=csvRows(new TextDecoder().decode(buf));
 else rows=xmlRows(await unzipEntries(buf));
-var added=[];
+var added=[],colMap={name:0,address:1,landline:2,phone:3,cabinet:4,box:5,terminal:6,dakhl:7,port:8,notes:9};
+var headNames={name:'اسم العميل',address:'العنوان',landline:'الرقم الارضي',phone:'رقم التليفون',cabinet:'كابينه',box:'بوكس',terminal:'ترمينال',dakhl:'دخل',port:'بورت',notes:'ملاحظات'};
 for(var i=0;i<rows.length;i++){var row=(rows[i]||[]).map(function(x){return toEnglishDigits(String(x==null?'':x).trim());});
 if(!row.join('').trim())continue;
-if(i===0&&row.join(' ').indexOf('اسم العميل')>-1)continue;
-var first=row.filter(function(x){return x;})[0]||'';
-var c={id:Date.now()+i,name:first,address:'',landline:'',phone:'',cabinet:'',box:'',terminal:'',dakhl:'',port:'',portType:'huawei',notes:row.filter(function(x){return x;}).join(' - '),date:new Date().toLocaleDateString('en-GB'),mesh:''};
+if(row.join(' ').indexOf('اسم العميل')>-1){Object.keys(headNames).forEach(function(k){var idx=row.indexOf(headNames[k]);if(idx>-1)colMap[k]=idx;});continue;}
+function col(k){return row[colMap[k]]||'';}
+var c={id:Date.now()+i,name:col('name'),address:col('address'),landline:col('landline'),phone:col('phone'),cabinet:col('cabinet'),box:col('box'),terminal:col('terminal'),dakhl:col('dakhl'),port:col('port'),portType:'huawei',notes:col('notes'),date:new Date().toLocaleDateString('en-GB'),mesh:'',local:1};
+c.mesh=meshFor(c.port,c.portType);
 added.push(c);}
 if(!added.length){btn.textContent='الملف فاضي، مفيش عملاء';return;}
 setClients(added.concat(getClients()));render();
