@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798195576"><meta charset="UTF-8">
+<meta name="app-version" content="1798196030"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -438,11 +438,11 @@ function col(k){return row[colMap[k]]||'';}
 var c={id:Date.now()+i,name:col('name'),address:col('address'),landline:col('landline'),phone:col('phone'),cabinet:col('cabinet'),box:col('box'),terminal:col('terminal'),dakhl:col('dakhl'),port:col('port'),portType:'huawei',notes:col('notes'),date:new Date().toLocaleDateString('en-GB'),mesh:'',local:0};
 c.mesh=meshFor(c.port,c.portType);
 var dupKey=(c.landline||'')+'|'+(c.phone||'');
-if(dupKey!=='|'&&(getClients().some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})||added.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})))continue;
+if(dupKey!=='|'&&(sheetDB.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})||added.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})))continue;
 added.push(c);}
 if(!added.length){btn.textContent='الملف فاضي، مفيش عملاء';return;}
-setClients(added.concat(getClients()));render();
-btn._opDelay=700;runOp(btn,'استيراد ملف اكسيل',added,function(c){sendSheet({client:c});},function(){});}catch(err){btn.textContent='خطأ: '+((err&&err.message)||err);}}
+render();
+btn._opDelay=900;var chunks=[];for(var ci=0;ci<added.length;ci+=100)chunks.push(added.slice(ci,ci+100));runOp(btn,'استيراد ملف اكسيل',chunks,function(ch){sendSheet({action:'addMany',clients:ch});},function(){});}catch(err){btn.textContent='خطأ: '+((err&&err.message)||err);}}
 function uploadGoogle(){var txt=JSON.stringify(getClients());
 function go(){window.open('https://drive.google.com/drive/my-drive','_blank');}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(go).catch(go);}else go();
@@ -619,7 +619,7 @@ setTimeout(function(){btn.dataset.confirm='';btn.textContent='حذف بيانا�
 btn.dataset.confirm='';var ids=sheetDB.map(function(c){return String(c.id);});sheetDB=[];
 setClients(getClients().filter(function(c){return ids.indexOf(String(c.id))<0;}));
 deleteManyDB(ids,btn,'حذف بيانات قاعده العملاء');}
-function renderDB(db){setTimeout(updateSelBars,0);var dcEl=document.getElementById('dbCount');if(dcEl)dcEl.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;document.getElementById('dbList').innerHTML=db.length?db.map(function(c){return '<div class="client" style="background:#E6D9F2">'
+var dbShowLimit=50;function renderDB(db){setTimeout(updateSelBars,0);var dbTotal=db.length;db=db.slice(0,dbShowLimit);setTimeout(function(){var l=document.getElementById('dbList');if(l&&dbTotal>dbShowLimit&&!document.getElementById('dbMoreBtn')){var b=document.createElement('button');b.id='dbMoreBtn';b.type='button';b.textContent='عرض المزيد ('+(dbTotal-dbShowLimit)+' باقي)';b.style.cssText='width:100%;background:#000;color:#fff;margin:10px 0';b.onclick=function(){dbShowLimit+=50;renderDB(sheetDB);};l.appendChild(b);}},0);var dcEl=document.getElementById('dbCount');if(dcEl)dcEl.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;document.getElementById('dbList').innerHTML=db.length?db.map(function(c){return '<div class="client" style="background:#E6D9F2">'
 +'<div class="cname" style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="sel-db" onchange="updateSelBars()" value="'+c.id+'" style="width:24px;height:24px;flex:none"><span><b>اسم العميل:</b> '+esc(c.name)+'</span></div>'
 +'<div class="cgrid"><div class="citem wide"><b>العنوان:</b> '+esc(c.address)+'</div>'
 +'<div class="citem wide telbox" data-num="'+onlyNumbers(c.landline)+'"><b>الرقم الارضي:</b> <a class="tel" href="tel:'+onlyNumbers(c.landline)+'">'+esc(c.landline)+'</a> <a class="callbtn" href="tel:'+onlyNumbers(c.landline)+'">📞 اتصال</a></div>'
@@ -838,5 +838,28 @@ deleteManyDB=function(ids,btn,label){
  btn._opDelay=700;
  runOp(btn,label,ids,function(id){sendSheet({action:'delete',id:id});},function(){renderDB(sheetDB);render();hideSelBars();});
 };
+</script>
+<script>
+/*deleteAllFast*/
+deleteManyDB=function(ids,btn,label){
+ sendSheet({action:'deleteMany',ids:ids});
+ btn.textContent='اتحذف ✓';setTimeout(function(){btn.textContent=label;},1500);
+ renderDB(sheetDB);render();hideSelBars();
+};
+deleteAllDB=function(btn){
+ if(!sheetDB.length){btn.textContent='لا يوجد بيانات';setTimeout(function(){btn.textContent='حذف بيانات قاعده العملاء';},2000);return;}
+ if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='تأكيد حذف كل بيانات قاعده العملاء؟';setTimeout(function(){btn.dataset.confirm='';btn.textContent='حذف بيانات قاعده العملاء';},3000);return;}
+ btn.dataset.confirm='';
+ sendSheet({action:'deleteAll'});
+ var ids={};sheetDB.forEach(function(c){ids[String(c.id)]=1;});
+ sheetDB=[];approvals=[];deleteApprovals=[];
+ setClients(getClients().filter(function(c){return !ids[String(c.id)];}));
+ btn.textContent='اتحذف الكل من القاعدة ✓';setTimeout(function(){btn.textContent='حذف بيانات قاعده العملاء';},2000);
+ renderDB(sheetDB);render();
+};
+</script>
+<script>
+/*dedupeLocal*/
+(function(){try{var cs=getClients(),seen={},out=[];cs.forEach(function(c){var k=(c.landline||'')+'|'+(c.phone||'');if(k!=='|'&&seen[k])return;seen[k]=1;out.push(c);});if(out.length!==cs.length){setClients(out);render();}}catch(e){}})();
 </script>
 </body></html>
