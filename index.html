@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798290821"><meta charset="UTF-8">
+<meta name="app-version" content="1798390821"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -8,8 +8,8 @@
 (function(){
  var cur=(document.querySelector('meta[name="app-version"]')||{}).content||'0';
  function applyHtml(t,ver){
-  
-  sessionStorage.setItem('appliedVer',ver);
+  try{if(sessionStorage.getItem('appliedVer')===String(ver))return;sessionStorage.setItem('appliedVer',ver);}catch(e){}
+  cur=String(ver);
   var doc=new DOMParser().parseFromString(t,'text/html');
   var up=doc.querySelector('#updater'); if(up)up.remove();
   var scripts=[];
@@ -18,8 +18,6 @@
   document.body.innerHTML=doc.body.innerHTML;
   document.body.className=doc.body.className;
   scripts.forEach(function(code){var sc=document.createElement('script');sc.textContent=code;document.body.appendChild(sc);});
-  document.dispatchEvent(new Event('DOMContentLoaded'));
-  window.dispatchEvent(new Event('load'));
  }
  function check(){
   if(window.__updDone)return;window.__updDone=1;
