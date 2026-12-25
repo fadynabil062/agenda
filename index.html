@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798222439"><meta charset="UTF-8">
+<meta name="app-version" content="1798223255"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1197,12 +1197,12 @@ window.confirmLogout=function(){
 <script>
 /*selBarPageFix: each page has its own floating menu*/
 setInterval(function(){
- var inDB=document.body.classList.contains('db-open');
+ var lb=document.getElementById('lockBox');var inDB=!!(lb&&lb.classList.contains('db-mode')&&lb.style.display!=='none');
  var main=document.getElementById('selBarMain'),db=document.getElementById('selBarDB');
  function sync(bar,cls,active){
   if(!bar)return;
   var n=document.querySelectorAll('.'+cls+':checked').length;
-  if(active&&n>0){bar.classList.remove('hiding');bar.style.display='flex';}
+  if(active&&(n>0||bar.dataset.shown)){bar.classList.remove('hiding');bar.style.display='flex';}
   else if(bar.style.display==='flex'){bar.dataset.shown='';bar.style.display='none';}
  }
  sync(main,'sel-main',!inDB);
