@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798196030"><meta charset="UTF-8">
+<meta name="app-version" content="1798196714"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -40,7 +40,7 @@
 
 <title>بيانات العملاء</title><style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#232028;padding:42px 8px 8px;color:#000}
+html,body{overscroll-behavior:none;overscroll-behavior-y:none}body{margin:0;background:#232028;padding:42px 8px 8px;color:#000}
 h1{text-align:center;margin:4px 0 8px;font-size:23px;color:#fff}
 .card{background:#232028;border-radius:12px;padding:10px;margin-bottom:8px;color:#fff}
 label{display:block;font-weight:bold;margin:6px 0 3px}
@@ -861,5 +861,33 @@ deleteAllDB=function(btn){
 <script>
 /*dedupeLocal*/
 (function(){try{var cs=getClients(),seen={},out=[];cs.forEach(function(c){var k=(c.landline||'')+'|'+(c.phone||'');if(k!=='|'&&seen[k])return;seen[k]=1;out.push(c);});if(out.length!==cs.length){setClients(out);render();}}catch(e){}})();
+</script>
+<script>
+/*noPullRefresh + resetDBOnce*/
+(function(){
+ var startY=0;
+ document.addEventListener('touchstart',function(e){startY=e.touches[0].clientY;},{passive:true});
+ document.addEventListener('touchmove',function(e){
+   var y=e.touches[0].clientY;
+   if(y<=startY)return;
+   var el=e.target;
+   while(el&&el!==document.body){
+     if(el.scrollHeight>el.clientHeight&&el.scrollTop>0)return;
+     el=el.parentElement;
+   }
+   if(window.scrollY<=0)e.preventDefault();
+ },{passive:false});
+ try{
+  if(localStorage.getItem('agendaReset20261225')!=='1'){
+   localStorage.setItem('agendaReset20261225','1');
+   localStorage.removeItem('clients_data');
+   localStorage.removeItem('pendingSheet');
+   sheetDB=[];approvals=[];deleteApprovals=[];
+   if(typeof sendSheet==='function')sendSheet({action:'deleteAll'});
+   if(typeof render==='function')render();
+   if(typeof renderDB==='function')renderDB(sheetDB);
+  }
+ }catch(e){}
+})();
 </script>
 </body></html>
