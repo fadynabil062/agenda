@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798194183"><meta charset="UTF-8">
+<meta name="app-version" content="1798194543"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -435,7 +435,7 @@ for(var i=0;i<rows.length;i++){var row=(rows[i]||[]).map(function(x){return toEn
 if(!row.join('').trim())continue;
 if(row.join(' ').indexOf('اسم العميل')>-1){Object.keys(headNames).forEach(function(k){var idx=row.indexOf(headNames[k]);if(idx>-1)colMap[k]=idx;});continue;}
 function col(k){return row[colMap[k]]||'';}
-var c={id:Date.now()+i,name:col('name'),address:col('address'),landline:col('landline'),phone:col('phone'),cabinet:col('cabinet'),box:col('box'),terminal:col('terminal'),dakhl:col('dakhl'),port:col('port'),portType:'huawei',notes:col('notes'),date:new Date().toLocaleDateString('en-GB'),mesh:'',local:1};
+var c={id:Date.now()+i,name:col('name'),address:col('address'),landline:col('landline'),phone:col('phone'),cabinet:col('cabinet'),box:col('box'),terminal:col('terminal'),dakhl:col('dakhl'),port:col('port'),portType:'huawei',notes:col('notes'),date:new Date().toLocaleDateString('en-GB'),mesh:'',local:0};
 c.mesh=meshFor(c.port,c.portType);
 added.push(c);}
 if(!added.length){btn.textContent='الملف فاضي، مفيش عملاء';return;}
@@ -617,7 +617,7 @@ setTimeout(function(){btn.dataset.confirm='';btn.textContent='حذف بيانا�
 btn.dataset.confirm='';var ids=sheetDB.map(function(c){return String(c.id);});sheetDB=[];
 setClients(getClients().filter(function(c){return ids.indexOf(String(c.id))<0;}));
 deleteManyDB(ids,btn,'حذف بيانات قاعده العملاء');}
-function renderDB(db){setTimeout(updateSelBars,0);document.getElementById('dbList').innerHTML=db.length?db.map(function(c){return '<div class="client" style="background:#E6D9F2">'
+function renderDB(db){setTimeout(updateSelBars,0);var dcEl=document.getElementById('dbCount');if(dcEl)dcEl.textContent='عدد العملاء كلهم: '+sheetDB.length;document.getElementById('dbList').innerHTML=db.length?db.map(function(c){return '<div class="client" style="background:#E6D9F2">'
 +'<div class="cname" style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="sel-db" onchange="updateSelBars()" value="'+c.id+'" style="width:24px;height:24px;flex:none"><span><b>اسم العميل:</b> '+esc(c.name)+'</span></div>'
 +'<div class="cgrid"><div class="citem wide"><b>العنوان:</b> '+esc(c.address)+'</div>'
 +'<div class="citem wide telbox" data-num="'+onlyNumbers(c.landline)+'"><b>الرقم الارضي:</b> <a class="tel" href="tel:'+onlyNumbers(c.landline)+'">'+esc(c.landline)+'</a> <a class="callbtn" href="tel:'+onlyNumbers(c.landline)+'">📞 اتصال</a></div>'
@@ -683,7 +683,7 @@ render();
 <div id="dbView" style="display:none;position:relative;padding-top:4px"><button type="button" onclick="askLogout()" style="position:absolute;left:0;top:0;background:#fff;color:#000;border:2px solid #000;border-radius:12px;width:44px;height:44px;font-size:18px;font-weight:bold;line-height:1;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer">✕</button><div id="logoutBox" onclick="if(event.target===this)cancelLogout()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3600;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:14px;padding:22px;max-width:340px;width:100%;text-align:center;animation:lockSlide .3s ease"><div style="font-size:20px;font-weight:bold;margin-bottom:18px">تسجيل الخروج؟</div><div style="display:flex;gap:10px"><button type="button" onclick="confirmLogout()" style="flex:1;background:#c00;color:#fff">نعم</button><button type="button" onclick="cancelLogout()" style="flex:1;background:#000;color:#fff">لا</button></div></div></div>
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button type="button" onclick="toggleAdminMenu2()" style="background:#000;color:#fff;border:2px solid #000;border-radius:10px;padding:6px 14px;font-size:22px;line-height:1">☰ <span id="reqBadge" style="display:none;background:#c00;color:#fff;border-radius:50%;padding:2px 8px;font-size:14px">0</span></button></div><div style="position:relative"><h2 id="dbTitle" style="text-align:center;color:#fff;background:#000;border:2px solid #000;border-radius:10px;padding:10px;margin:0 0 12px">قاعده البيانات</h2></div><button type="button" id="importBtn" onclick="document.getElementById('excelFile').click()" style="width:100%;margin:8px 0;background:#1a7f37;color:#fff">استيراد ملف اكسيل</button>
 <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcel(this)"><button type="button" id="deleteAllBtn" onclick="deleteAll(this)" style="width:100%;margin:8px 0;background:#c00;color:#fff">حذف كل البيانات</button>
-<button type="button" onclick="deleteAllDB(this)" style="width:100%;background:#000;color:#fff;margin-bottom:8px">حذف بيانات قاعده العملاء</button><div id="selBarDB" style="display:none;gap:8px;margin-bottom:8px"><button type="button" onclick="toggleSelectAll('sel-db',this)" style="flex:0 0 52px;background:#8ec9f7;color:#fff;font-size:20px">☑</button><button type="button" onclick="copySelected('sel-db',this)" style="flex:1;background:#000;color:#fff">نسخ المحدد</button><button type="button" onclick="deleteSelectedDB(this)" style="flex:1;background:#c00;color:#fff">حذف المحدد</button><button type="button" onclick="hideSelBar('selBarDB')" style="flex:0 0 40px;background:transparent;color:#fff;font-size:20px;padding:6px">×</button></div><div id="dbList"></div>
+<button type="button" onclick="deleteAllDB(this)" style="width:100%;background:#000;color:#fff;margin-bottom:8px">حذف بيانات قاعده العملاء</button><div id="selBarDB" style="display:none;gap:8px;margin-bottom:8px"><button type="button" onclick="toggleSelectAll('sel-db',this)" style="flex:0 0 52px;background:#8ec9f7;color:#fff;font-size:20px">☑</button><button type="button" onclick="copySelected('sel-db',this)" style="flex:1;background:#000;color:#fff">نسخ المحدد</button><button type="button" onclick="deleteSelectedDB(this)" style="flex:1;background:#c00;color:#fff">حذف المحدد</button><button type="button" onclick="hideSelBar('selBarDB')" style="flex:0 0 40px;background:transparent;color:#fff;font-size:20px;padding:6px">×</button></div><div id="dbCount" style="text-align:center;color:#ffffff;font-weight:bold;font-size:18px;margin:8px 0"></div><div id="dbList"></div>
 
 </div>
 </div></div>
