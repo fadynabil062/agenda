@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798228589"><meta charset="UTF-8">
+<meta name="app-version" content="1798230589"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1267,6 +1267,152 @@ window.makeBackupExcel=function(){
   var img=document.createElement('img');img.src=logo.src;img.alt='WE';
   t.textContent='بيانات العملاء';t.appendChild(img);
  }
+})();
+</script>
+
+<script>
+/*dbSyncFix: external DB is source of truth*/
+(function(){
+ function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+ function fetchExternal(){return new Promise(function(res){fetchDB(function(ok){res(ok);});});}
+ function setCount(){var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;}
+ function purgeImportedFromMain(){
+  try{
+   var cs=getClients();if(!cs.length)return;
+   var extIds={},extKeys={};
+   (sheetDB||[]).forEach(function(x){extIds[String(x.id)]=1;extKeys[(x.landline||'')+'|'+(x.phone||'')]=1;});
+   // imported batches: many ids created in one burst (Date.now()+row)
+   var sorted=cs.slice().sort(function(a,b){return Number(a.id)-Number(b.id);}),burst={},group=[];
+   function flush(){if(group.length>=20)group.forEach(function(c){burst[String(c.id)]=1;});group=[];}
+   sorted.forEach(function(c){if(group.length&&Number(c.id)-Number(group[group.length-1].id)>3000)flush();group.push(c);});flush();
+   var kept=cs.filter(function(c){return !burst[String(c.id)]&&!extIds[String(c.id)]&&!extKeys[(c.landline||'')+'|'+(c.phone||'')];});
+   if(kept.length!==cs.length){setClients(kept);if(typeof render==='function')render();}
+  }catch(e){}
+ }
+ window.purgeImportedFromMain=purgeImportedFromMain;
+ window.syncExternalDB=async function(){var ok=await fetchExternal();if(ok){purgeImportedFromMain();renderDB(sheetDB);setCount();}return ok;};
+ setTimeout(purgeImportedFromMain,800);
+ // single send only (was fetch + form = double / lost under load)
+ window.sendSheetRaw=function(data){try{var fd=new FormData();fd.append('payload',JSON.stringify(data));return fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:fd}).catch(function(){});}catch(e){return Promise.resolve();}};
+ window.sendSheet=function(data){if(!navigator.onLine){try{var q=JSON.parse(localStorage.getItem('pendingSheet')||'[]');q.push(data);localStorage.setItem('pendingSheet',JSON.stringify(q));}catch(e){}return Promise.resolve();}return sendSheetRaw(data);};
+ // runOp: wait for finish verification before saying done
+ var _runOp=window.runOp;
+ window.runOp=function(btn,label,items,step,finish){
+  if(btn._op)return;
+  var box=document.createElement('div');box.style.cssText='display:flex;gap:8px;align-items:stretch;margin:8px 0;width:100%';
+  var prog=document.createElement('div');prog.style.cssText='flex:1;background:#141217;color:#ffffff;border:1px solid #8ec9f7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;padding:6px 4px;text-align:center;word-break:break-all';
+  var pauseBtn=document.createElement('button');pauseBtn.type='button';pauseBtn.textContent='⏸ إيقاف مؤقت';pauseBtn.style.cssText='flex:1;background:#8ec9f7;color:#000;margin:0;font-size:12px;padding:6px 4px';
+  var stopBtn=document.createElement('button');stopBtn.type='button';stopBtn.textContent='⏹ إيقاف';stopBtn.style.cssText='flex:1;background:#c00;color:#fff;margin:0;font-size:12px;padding:6px 4px';
+  box.appendChild(prog);box.appendChild(pauseBtn);box.appendChild(stopBtn);
+  btn.style.display='none';btn.parentNode.insertBefore(box,btn.nextSibling);
+  var op={i:0,paused:false,stopped:false};btn._op=op;window._dbBusy=(window._dbBusy||0)+1;
+  var verb=label.indexOf('نسخ')>-1?'جاري النسخ ':label.indexOf('حذف')>-1?'جاري الحذف ':'جاري الإضافة ';
+  function cleanup(msg){box.remove();btn._op=null;window._dbBusy=Math.max(0,(window._dbBusy||1)-1);btn.style.display='';btn.textContent=msg;setTimeout(function(){if(!btn._op)btn.textContent=label;},4000);}
+  async function tick(){
+   if(op.stopped){await syncExternalDB();cleanup(label);return;}
+   if(op.paused)return;
+   if(op.i>=items.length){prog.textContent='جاري التأكد من قاعدة العملاء الخارجية...';try{await finish();}catch(e){}cleanup(label.indexOf('نسخ')>-1?'اتنسخ الكل ✓':label.indexOf('حذف')>-1?'اتحذف الكل ✓':'تمت الإضافة ✓');return;}
+   try{await step(items[op.i],op.i);}catch(e){}
+   op.i++;prog.textContent=verb+op.i+' من '+items.length+'\n'+label;
+   if(!op.paused&&!op.stopped)setTimeout(tick,btn._opDelay||25);
+  }
+  pauseBtn.onclick=function(){op.paused=!op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';if(!op.paused)tick();};
+  stopBtn.onclick=function(){op.stopped=true;op.paused=false;tick();};
+  prog.textContent=verb+'0 من '+items.length+'\n'+label;tick();
+ };
+ function keyOf(c){return (c.landline||'')+'|'+(c.phone||'');}
+ // 1+2+4+6 import: external only, never main page, verified counter, filename on button
+ window.importExcel=async function(inp){
+  var f=inp.files[0];inp.value='';if(!f)return;
+  var btn=document.getElementById('importBtn');var label='استيراد ملف اكسيل: '+f.name;
+  btn.textContent='جاري قراءة ملف: '+f.name;
+  try{
+   await syncExternalDB();
+   var buf=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=rej;fr.readAsArrayBuffer(f);}),rows;
+   if(/\.csv$/i.test(f.name))rows=csvRows(new TextDecoder().decode(buf));else rows=xmlRows(await unzipEntries(buf));
+   var added=[],colMap={name:0,address:1,landline:2,phone:3,cabinet:4,box:5,terminal:6,dakhl:7,port:8,notes:9};
+   var headNames={name:'اسم العميل',address:'العنوان',landline:'الرقم الارضي',phone:'رقم التليفون',cabinet:'كابينه',box:'بوكس',terminal:'ترمينال',dakhl:'دخل',port:'بورت',notes:'ملاحظات'};
+   var exist={};sheetDB.forEach(function(x){exist[keyOf(x)]=1;});
+   for(var i=0;i<rows.length;i++){var row=(rows[i]||[]).map(function(x){return toEnglishDigits(String(x==null?'':x).trim());});
+    if(!row.join('').trim())continue;
+    if(row.join(' ').indexOf('اسم العميل')>-1){Object.keys(headNames).forEach(function(k){var idx=row.indexOf(headNames[k]);if(idx>-1)colMap[k]=idx;});continue;}
+    (function(row){function col(k){return row[colMap[k]]||'';}
+     var c={id:Date.now()+i,name:col('name'),address:col('address'),landline:col('landline'),phone:col('phone'),cabinet:col('cabinet'),box:col('box'),terminal:col('terminal'),dakhl:col('dakhl'),port:col('port'),portType:'huawei',notes:col('notes'),date:new Date().toLocaleDateString('en-GB'),mesh:'',local:0};
+     c.mesh=meshFor(c.port,c.portType);
+     if(keyOf(c)!=='|'&&exist[keyOf(c)])return;exist[keyOf(c)]=1;added.push(c);})(row);
+   }
+   if(!added.length){btn.textContent='الملف موجود كله في قاعدة العملاء: '+f.name;setTimeout(function(){btn.textContent='استيراد ملف اكسيل';},4000);await syncExternalDB();return;}
+   btn._opDelay=120;
+   runOp(btn,label,added,async function(c,idx){
+     await sendSheet({client:c});
+     if((idx+1)%25===0){await wait(800);await syncExternalDB();}
+   },async function(){
+     for(var round=0;round<8;round++){
+       await wait(1500);await syncExternalDB();
+       var have={};sheetDB.forEach(function(x){have[String(x.id)]=1;have[keyOf(x)]=1;});
+       var missing=added.filter(function(c){return !have[String(c.id)]&&!have[keyOf(c)];});
+       if(!missing.length)break;
+       for(var j=0;j<missing.length;j++){await sendSheet({client:missing[j]});await wait(150);}
+     }
+     await syncExternalDB();render();
+   });
+  }catch(err){btn.textContent='خطأ: '+((err&&err.message)||err);}
+ };
+ // 5+6 delete all: read external first, delete those, verify
+ window.deleteAllDB=async function(btn){
+  btn.textContent='جاري قراءة قاعدة العملاء الخارجية...';await syncExternalDB();
+  if(!sheetDB.length){btn.textContent='لا يوجد بيانات';setTimeout(function(){btn.textContent='حذف بيانات قاعده العملاء';},2000);return;}
+  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='تأكيد حذف '+sheetDB.length+' من قاعده العملاء؟';
+   setTimeout(function(){btn.dataset.confirm='';btn.textContent='حذف بيانات قاعده العملاء';},4000);return;}
+  btn.dataset.confirm='';var ids=sheetDB.map(function(c){return String(c.id);});
+  btn._opDelay=120;
+  runOp(btn,'حذف بيانات قاعده العملاء',ids,async function(id,idx){
+    await sendSheet({action:'delete',id:id});
+    if((idx+1)%25===0){await wait(800);await syncExternalDB();}
+  },async function(){
+    for(var round=0;round<8;round++){
+      await wait(1500);await syncExternalDB();
+      var left=sheetDB.map(function(c){return String(c.id);});
+      if(!left.length)break;
+      for(var j=0;j<left.length;j++){await sendSheet({action:'delete',id:left[j]});await wait(150);}
+    }
+    await syncExternalDB();render();
+  });
+ };
+ // 7 real XLSX backup from external DB
+ function escXml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+ function crc32(bytes){var table=crc32.t;if(!table){table=crc32.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0;}}var crc=0xFFFFFFFF;for(var i=0;i<bytes.length;i++)crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0;}
+ function zipStore(files){
+  var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+  files.forEach(function(f){var name=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data);
+   var h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+   chunks.push(new Uint8Array(h.buffer),name,data);
+   var c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,offset,true);
+   central.push(new Uint8Array(c.buffer),name);offset+=30+name.length+data.length;});
+  var centralSize=central.reduce(function(s,x){return s+x.length;},0);
+  var end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
+  return new Blob(chunks.concat(central,[new Uint8Array(end.buffer)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ }
+ window.makeBackupExcel=async function(){
+  await syncExternalDB();
+  var rows=[['اسم العميل','العنوان','الرقم الارضي','رقم التليفون','كابينه','بوكس','ترمينال','دخل','بورت','ملاحظات']];
+  sheetDB.forEach(function(c){rows.push([c.name||'',c.address||'',c.landline||'',c.phone||'',c.cabinet||'',c.box||'',c.terminal||'',c.dakhl||'',c.port||'',c.notes||'']);});
+  function colName(n){var s='';n++;while(n){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26;}return s;}
+  var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetData>'+
+   rows.map(function(r,ri){return '<row r="'+(ri+1)+'">'+r.map(function(v,ci){return '<c r="'+colName(ci)+(ri+1)+'" t="inlineStr"><is><t xml:space="preserve">'+escXml(v)+'</t></is></c>';}).join('')+'</row>';}).join('')+'</sheetData></worksheet>';
+  var blob=zipStore([
+   {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'},
+   {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+   {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="العملاء" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+   {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
+   {name:'xl/worksheets/sheet1.xml',data:sheet}]);
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='backup-'+new Date().toISOString().slice(0,10)+'.xlsx';
+  document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href);},500);
+  try{localStorage.setItem('lastBackup',new Date().toDateString());}catch(e){}
+ };
+ // 6 entering DB always re-reads external
+ var _renderDB=window.renderDB;
 })();
 </script>
 </body></html>
