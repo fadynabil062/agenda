@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798208925"><meta charset="UTF-8">
+<meta name="app-version" content="1798209162"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -183,7 +183,7 @@ html{scroll-behavior:smooth}
 .client{padding:8px!important;font-size:16px!important;line-height:1.45!important}
 .client .actions{margin-top:6px}
 a.tel{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-</style><style>.telbox{position:relative;padding-left:105px!important}.callbtn{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:#1a7f37;color:#fff!important;padding:2px 14px;border-radius:16px;text-decoration:none;font-weight:bold;white-space:nowrap}</style><style>
+*{overscroll-behavior:none}#lockBox{overscroll-behavior:contain !important}</style><style>.telbox{position:relative;padding-left:105px!important}.callbtn{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:#1a7f37;color:#fff!important;padding:2px 14px;border-radius:16px;text-decoration:none;font-weight:bold;white-space:nowrap}</style><style>
 html{scroll-behavior:smooth}
 *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
 button{transition:transform .18s ease,background-color .3s ease,box-shadow .3s ease,opacity .3s ease!important}
@@ -1036,6 +1036,43 @@ deleteAllDB=function(btn){
    if(!d||d.style.display==='none')window.showDB(true);
   }
  }catch(e){}
+})();
+</script>
+<script>
+/*dbRefreshFix2 + logoFocus*/
+(function(){
+ function dbOpen(){var d=document.getElementById('dbView'),b=document.getElementById('lockBox');return d&&b&&b.style.display!=='none'&&d.style.display!=='none';}
+ var origShowDB=window.showDB;
+ if(typeof origShowDB==='function'){
+  window.showDB=function(instant){try{localStorage.setItem('dbSession','1');}catch(e){}origShowDB(instant);};
+ }
+ window.addEventListener('pagehide',function(){if(dbOpen()){try{localStorage.setItem('dbRefreshAt',String(Date.now()));}catch(e){}}});
+ try{
+  var at=parseInt(localStorage.getItem('dbRefreshAt')||'0',10);
+  if(localStorage.getItem('dbSession')==='1'&&at&&Date.now()-at<20000){
+   var d=document.getElementById('dbView');
+   if(!d||d.style.display==='none')window.showDB(true);
+  }
+ }catch(e){}
+ /* stop overscroll at bottom/top from refreshing */
+ var startY=0;
+ document.addEventListener('touchstart',function(e){startY=e.touches[0].clientY;},{passive:true});
+ document.addEventListener('touchmove',function(e){
+  var y=e.touches[0].clientY,box=document.getElementById('lockBox');
+  var sc=(box&&box.style.display!=='none')?box:(document.scrollingElement||document.body);
+  var atTop=sc.scrollTop<=0;
+  var atBottom=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2;
+  if((atTop&&y>startY)||(atBottom&&y<startY))e.preventDefault();
+ },{passive:false});
+ /* logo click focuses username */
+ var origOpenLock=window.openLock;
+ if(typeof origOpenLock==='function'){
+  window.openLock=function(){
+   origOpenLock();
+   var u=document.getElementById('lockUser');
+   if(u){u.focus();setTimeout(function(){u.focus();},350);}
+  };
+ }
 })();
 </script>
 </body></html>
