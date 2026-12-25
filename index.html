@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798196714"><meta charset="UTF-8">
+<meta name="app-version" content="1798197566"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -40,7 +40,7 @@
 
 <title>بيانات العملاء</title><style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-html,body{overscroll-behavior:none;overscroll-behavior-y:none}body{margin:0;background:#232028;padding:42px 8px 8px;color:#000}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;overscroll-behavior-y:none}body{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none}body{margin:0;background:#232028;padding:42px 8px 8px;color:#000}
 h1{text-align:center;margin:4px 0 8px;font-size:23px;color:#fff}
 .card{background:#232028;border-radius:12px;padding:10px;margin-bottom:8px;color:#fff}
 label{display:block;font-weight:bold;margin:6px 0 3px}
@@ -442,7 +442,7 @@ if(dupKey!=='|'&&(sheetDB.some(function(x){return ((x.landline||'')+'|'+(x.phone
 added.push(c);}
 if(!added.length){btn.textContent='الملف فاضي، مفيش عملاء';return;}
 render();
-btn._opDelay=900;var chunks=[];for(var ci=0;ci<added.length;ci+=100)chunks.push(added.slice(ci,ci+100));runOp(btn,'استيراد ملف اكسيل',chunks,function(ch){sendSheet({action:'addMany',clients:ch});},function(){});}catch(err){btn.textContent='خطأ: '+((err&&err.message)||err);}}
+btn._opDelay=450;runOp(btn,'استيراد ملف اكسيل',added,function(c){sendSheet({client:c});},function(){});}catch(err){btn.textContent='خطأ: '+((err&&err.message)||err);}}
 function uploadGoogle(){var txt=JSON.stringify(getClients());
 function go(){window.open('https://drive.google.com/drive/my-drive','_blank');}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(go).catch(go);}else go();
@@ -875,7 +875,7 @@ deleteAllDB=function(btn){
      if(el.scrollHeight>el.clientHeight&&el.scrollTop>0)return;
      el=el.parentElement;
    }
-   if(window.scrollY<=0)e.preventDefault();
+   var se=document.scrollingElement||document.documentElement;if(se.scrollTop<=0&&document.body.scrollTop<=0)e.preventDefault();
  },{passive:false});
  try{
   if(localStorage.getItem('agendaReset20261225')!=='1'){
@@ -888,6 +888,58 @@ deleteAllDB=function(btn){
    if(typeof renderDB==='function')renderDB(sheetDB);
   }
  }catch(e){}
+})();
+</script>
+<script>
+/*deleteWithPause: one-by-one delete that current Apps Script understands, with pause/resume/stop*/
+deleteManyDB=function(ids,btn,label){
+ btn._opDelay=400;
+ runOp(btn,label,ids,function(id){sendSheet({action:'delete',id:id});},function(){renderDB(sheetDB);render();hideSelBars();});
+};
+deleteAllDB=function(btn){
+ if(!sheetDB.length){btn.textContent='لا يوجد بيانات';setTimeout(function(){btn.textContent='حذف بيانات قاعده العملاء';},2000);return;}
+ if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='تأكيد حذف كل بيانات قاعده العملاء؟';setTimeout(function(){if(!btn._op){btn.dataset.confirm='';btn.textContent='حذف بيانات قاعده العملاء';}},3000);return;}
+ btn.dataset.confirm='';
+ var ids=sheetDB.map(function(c){return String(c.id);});
+ var idset={};ids.forEach(function(id){idset[id]=1;});
+ sheetDB=[];approvals=[];deleteApprovals=[];
+ setClients(getClients().filter(function(c){return !idset[String(c.id)];}));
+ renderDB(sheetDB);render();
+ deleteManyDB(ids,btn,'حذف بيانات قاعده العملاء');
+};
+</script>
+<script>
+/*autoLogoutDB*/
+(function(){
+ function dbOpen(){var d=document.getElementById('dbView'),b=document.getElementById('lockBox');return d&&b&&b.style.display!=='none'&&d.style.display!=='none';}
+ function logoutDB(){
+  try{localStorage.removeItem('agendaAdmin');}catch(e){}
+  var b=document.getElementById('lockBox'),d=document.getElementById('dbView'),l=document.getElementById('loginView'),a=document.getElementById('approvalsView');
+  if(a)a.style.display='none';
+  if(d){d.style.display='none';d.classList.remove('shifted','view-in');}
+  if(l)l.style.display='block';
+  if(b){b.style.display='none';b.classList.remove('closing','db-mode');b.style.background='rgba(0,0,0,.7)';b.style.padding='16px';}
+  var u=document.getElementById('lockUser'),pw=document.getElementById('lockPass');
+  if(u)u.value='';if(pw)pw.value='';
+  var dr=document.getElementById('adminDrawer'),ov=document.getElementById('drawerOverlay'),lb=document.getElementById('logoutBox');
+  if(dr)dr.classList.remove('open');if(ov)ov.classList.remove('open');if(lb)lb.style.display='none';
+ }
+ window.logoutDB=logoutDB;
+ /* never auto-enter DB on open */
+ logoutDB();
+ /* when DB opens, add a history step so phone back button closes DB instead of leaving */
+ var origShowDB=window.showDB;
+ if(typeof origShowDB==='function'){
+  window.showDB=function(instant){
+   try{localStorage.removeItem('agendaAdmin');}catch(e){}
+   origShowDB(instant);
+   setTimeout(function(){try{localStorage.removeItem('agendaAdmin');}catch(e){}},350);
+   try{history.pushState({db:1},'');}catch(e){}
+  };
+ }
+ window.addEventListener('popstate',function(){if(dbOpen()){try{history.pushState({db:1},'');}catch(e){}}});
+ document.addEventListener('visibilitychange',function(){if(document.hidden)logoutDB();});
+ window.addEventListener('pagehide',logoutDB);
 })();
 </script>
 </body></html>
