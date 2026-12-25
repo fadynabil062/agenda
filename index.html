@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798193715"><meta charset="UTF-8">
+<meta name="app-version" content="1798194183"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -440,10 +440,7 @@ c.mesh=meshFor(c.port,c.portType);
 added.push(c);}
 if(!added.length){btn.textContent='الملف فاضي، مفيش عملاء';return;}
 setClients(added.concat(getClients()));render();
-var n=0;btn.textContent='جاري الاضافة في قاعدة البيانات 0 من '+added.length;
-(function next(){if(n>=added.length){btn.textContent='اتضاف '+added.length+' عميل ✓';setTimeout(function(){btn.textContent='استيراد ملف اكسيل';},4000);return;}
-sendSheet({client:added[n]});n++;btn.textContent='جاري الاضافة في قاعدة البيانات '+n+' من '+added.length;setTimeout(next,700);})();
-}catch(err){btn.textContent='خطأ: '+((err&&err.message)||err);}}
+btn._opDelay=700;runOp(btn,'استيراد ملف اكسيل',added,function(c){sendSheet({client:c});},function(){});}catch(err){btn.textContent='خطأ: '+((err&&err.message)||err);}}
 function uploadGoogle(){var txt=JSON.stringify(getClients());
 function go(){window.open('https://drive.google.com/drive/my-drive','_blank');}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(go).catch(go);}else go();
@@ -798,10 +795,10 @@ function runOp(btn,label,items,step,finish){
  function tick(){
   if(op.stopped){cleanup('اتوقف ⏹');return;}
   if(op.paused)return;
-  if(op.i>=items.length){finish();cleanup(label==='نسخ كل البيانات'?'اتنسخ الكل ✓':'اتحذف الكل ✓');return;}
+  if(op.i>=items.length){finish();cleanup(label.indexOf('نسخ')>-1?'اتنسخ الكل ✓':(label.indexOf('حذف')>-1?'اتحذف الكل ✓':'تمت الإضافة ✓'));return;}
   step(items[op.i],op.i);op.i++;
-  prog.textContent=(label==='نسخ كل البيانات'?'جاري النسخ ':'جاري الحذف ')+op.i+' من '+items.length;
-  op.timer=setTimeout(tick,25);
+  prog.textContent=(label.indexOf('نسخ')>-1?'جاري النسخ ':(label.indexOf('حذف')>-1?'جاري الحذف ':'جاري الإضافة '))+op.i+' من '+items.length;
+  op.timer=setTimeout(tick,btn._opDelay||25);
  }
  pauseBtn.onclick=function(){
   op.paused=!op.paused;
@@ -809,7 +806,7 @@ function runOp(btn,label,items,step,finish){
   if(!op.paused)tick();
  };
  stopBtn.onclick=function(){op.stopped=true;op.paused=false;tick();};
- prog.textContent=(label==='نسخ كل البيانات'?'جاري النسخ 0 من ':'جاري الحذف 0 من ')+items.length;
+ prog.textContent=(label.indexOf('نسخ')>-1?'جاري النسخ 0 من ':(label.indexOf('حذف')>-1?'جاري الحذف 0 من ':'جاري الإضافة 0 من '))+items.length;
  tick();
 }
 function clientText(c){return 'اسم العميل: '+(c.name||'')+'\nالعنوان: '+(c.address||'')+'\nالرقم الارضي: '+(c.landline||'')+'\nرقم التليفون: '+(c.phone||'')+'\nكابينه: '+(c.cabinet||'')+'\nبوكس: '+(c.box||'')+'\nترمينال: '+(c.terminal||'')+'\nدخل: '+(c.dakhl||'')+'\nبورت: '+(c.port||'')+' ('+(c.portType==='zte'?'ZTE':'هواوي')+')\n'+(c.mesh||'')+'\nملاحظات: '+(c.notes||'')+'\nتاريخ الحفظ: '+(c.date||'');}
@@ -833,5 +830,11 @@ function deleteAll(btn){
  },function(){render();});
  var iv=setInterval(function(){render();if(!btn._op)clearInterval(iv);},600);
 }
+</script>
+<script>
+deleteManyDB=function(ids,btn,label){
+ btn._opDelay=700;
+ runOp(btn,label,ids,function(id){sendSheet({action:'delete',id:id});},function(){renderDB(sheetDB);render();hideSelBars();});
+};
 </script>
 </body></html>
