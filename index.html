@@ -662,22 +662,26 @@ if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='تأكي�
 setTimeout(function(){btn.dataset.confirm='';btn.textContent='حذف المحدد';},3000);return;}
 btn.dataset.confirm='';setClients(getClients().filter(function(c){return ids.indexOf(String(c.id))<0;}));
 btn.textContent='حذف المحدد';render();hideSelBars();}
-function deleteManyDB(ids,btn,label){var n=0;btn.textContent='جاري الحذف 0 من '+ids.length;
-(function next(){if(n>=ids.length){btn.textContent=label;renderDB(sheetDB);render();hideSelBars();return;}
-sendSheet({action:'delete',id:ids[n]});n++;btn.textContent='جاري الحذف '+n+' من '+ids.length;setTimeout(next,700);})();}
+async function sendDeleteVerified(id){try{var fd=new FormData();fd.append('payload',JSON.stringify({action:'delete',id:id}));var resp=await fetch(SHEET_URL,{method:'POST',body:fd});return resp.ok;}catch(e){return false;}}
+async function deleteManyDB(ids,btn,label){var failed=0;btn.textContent='جاري الحذف 0 من '+ids.length;
+for(var n=0;n<ids.length;n++){var ok=await sendDeleteVerified(ids[n]);
+if(ok){sheetDB=sheetDB.filter(function(c){return String(c.id)!==String(ids[n]);});
+setClients(getClients().filter(function(c){return String(c.id)!==String(ids[n]);}));renderDB(sheetDB);}
+else failed++;
+btn.textContent='جاري الحذف '+(n+1)+' من '+ids.length;
+await new Promise(function(r){setTimeout(r,300);});}
+btn.textContent=failed?('متحذفش '+failed+' عشان الخارجية مقبلتش'):label;
+if(failed)setTimeout(function(){btn.textContent=label;},3000);
+renderDB(sheetDB);render();hideSelBars();}
 function deleteSelectedDB(btn){var ids=selectedIds('sel-db');
 if(!ids.length){btn.textContent='حدد عميل الاول';setTimeout(function(){btn.textContent='حذف المحدد';},2000);return;}
 if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='تأكيد حذف '+ids.length+'؟';
 setTimeout(function(){btn.dataset.confirm='';btn.textContent='حذف المحدد';},3000);return;}
-btn.dataset.confirm='';sheetDB=sheetDB.filter(function(c){return ids.indexOf(String(c.id))<0;});
-setClients(getClients().filter(function(c){return ids.indexOf(String(c.id))<0;}));
-deleteManyDB(ids,btn,'حذف المحدد');}
+btn.dataset.confirm='';deleteManyDB(ids,btn,'حذف المحدد');}
 function deleteAllDB(btn){if(!sheetDB.length){btn.textContent='لا يوجد بيانات';setTimeout(function(){btn.textContent='حذف بيانات قاعده العملاء';},2000);return;}
 if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='تأكيد حذف بيانات قاعده العملاء؟';
 setTimeout(function(){btn.dataset.confirm='';btn.textContent='حذف بيانات قاعده العملاء';},3000);return;}
-btn.dataset.confirm='';var ids=sheetDB.map(function(c){return String(c.id);});sheetDB=[];
-setClients(getClients().filter(function(c){return ids.indexOf(String(c.id))<0;}));
-deleteManyDB(ids,btn,'حذف بيانات قاعده العملاء');}
+btn.dataset.confirm='';var ids=sheetDB.map(function(c){return String(c.id);});deleteManyDB(ids,btn,'حذف بيانات قاعده العملاء');}
 function renderDB(db){setTimeout(updateSelBars,0);var cc=document.getElementById('clientCount');if(cc)cc.textContent='عدد العملاء: '+db.length;document.getElementById('dbList').innerHTML=db.length?db.map(function(c){return '<div class="client" style="background:#E6D9F2">'
 +'<div class="cname" style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="sel-db" onchange="updateSelBars()" value="'+c.id+'" style="width:24px;height:24px;flex:none"><span><b>اسم العميل:</b> '+esc(c.name)+'</span></div>'
 +'<div class="cgrid"><div class="citem wide"><b>العنوان:</b> '+esc(c.address)+'</div>'
@@ -696,8 +700,10 @@ function editFromDB(id){var c=sheetDB.find(function(x){return x.id===id;});if(!c
 if(!getClients().some(function(x){return x.id===id;})){c.local=0;var cs=getClients();cs.unshift(c);setClients(cs);render();}
 closeLock();editClient(id);window.scrollTo(0,0);}
 function deleteFromDB(id,btn){if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='تأكيد الحذف';setTimeout(function(){btn.dataset.confirm='';btn.textContent='حذف';},3000);return;}
-sendSheet({action:'delete',id:id});sheetDB=sheetDB.filter(function(x){return x.id!==id;});
-setClients(getClients().filter(function(x){return x.id!==id;}));render();renderDB(sheetDB);}
+btn.textContent='جاري الحذف...';sendDeleteVerified(id).then(function(ok){
+if(ok){sheetDB=sheetDB.filter(function(x){return String(x.id)!==String(id);});
+setClients(getClients().filter(function(x){return String(x.id)!==String(id);}));render();renderDB(sheetDB);}
+else{btn.textContent='الخارجية مقبلتش الحذف';setTimeout(function(){btn.textContent='حذف';},2500);}});}
 function render(){setTimeout(updateSelBars,0);var q=toEnglishDigits(val('search')).toLowerCase(),cs=getClients();if(!q)cs=cs.filter(function(c){return c.local!==0;});if(q&&sheetDB.length){var ids={};cs.forEach(function(c){ids[c.id]=1;});sheetDB.forEach(function(c){if(!ids[c.id])cs.push(c);});}if(q)cs=cs.filter(function(c){return[c.name,c.landline,c.address,c.phone,c.notes].some(function(v){return String(v||'').toLowerCase().includes(q);});});var list=document.getElementById('list');if(!cs.length){list.innerHTML='<div class="empty" style="text-align:center;color:#ffffff;font-size:16px;font-weight:bold;padding:28px 12px">لا يوجد عملاء</div>';return;}var groups={},order=[];cs.forEach(function(c){var k=monthKey(c);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(c);});list.innerHTML=order.map(function(k){return '<div class="month-box" style="background:#232028;border-radius:12px;padding:12px;margin:14px 0"><h2 style="text-align:center;margin:4px 0 10px;background:#000;color:#fff;border:2px solid #000;border-radius:8px;padding:8px">'+monthLabel(k)+'</h2><button type="button" onclick="copyMonth(\''+k+'\',this)" style="width:100%;background:#000;color:#fff;margin-bottom:10px">نسخ بيانات الشهر</button>'+groups[k].map(function(c){return '<div class="client'+(c.id===lastSavedId?' new-client':'')+'" data-client-id="'+c.id+'">'
 +'<div class="cname" style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="sel-main" onchange="updateSelBars()" value="'+c.id+'" style="width:24px;height:24px;flex:none"><span><b>اسم العميل:</b> '+esc(c.name)+'</span></div>'
 +'<div class="cgrid"><div class="citem wide"><b>العنوان:</b> '+esc(c.address)+'</div>'
