@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798161103"><meta charset="UTF-8">
+<meta name="app-version" content="1798161573"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -704,23 +704,6 @@ showDB(true);}}catch(e){}})();
 </script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
-</script>
-<script>
-(function(){
-var myVer=parseInt((document.querySelector('meta[name="app-version"]')||{}).content||'0',10);
-function check(){
- fetch('https://fadynabil062.github.io/agenda/index.html?t='+Date.now(),{cache:'no-store'})
- .then(function(r){return r.text();})
- .then(function(t){
-  var m=t.match(/app-version" content="(\d+)"/);
-  if(m&&parseInt(m[1],10)>myVer){
-   location.replace('https://fadynabil062.github.io/agenda/index.html?v='+m[1]);
-  }
- }).catch(function(){});
-}
-if(navigator.onLine)check();
-window.addEventListener('online',check);
-})();
 </script>
 <script>
 document.getElementById('lockBox').addEventListener('click',function(e){
