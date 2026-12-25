@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798188996"><meta charset="UTF-8">
+<meta name="app-version" content="1798189301"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -22,14 +22,16 @@
   window.dispatchEvent(new Event('load'));
  }
  function check(){
-  try{var saved=localStorage.getItem('agendaHtml'),sv=localStorage.getItem('agendaHtmlVer')||'0';
-   if(saved&&sv>cur){applyHtml(saved,sv);return;}}catch(e){}
-  if(!navigator.onLine)return;
+  var saved=null,sv='0';
+  try{saved=localStorage.getItem('agendaHtml');sv=localStorage.getItem('agendaHtmlVer')||'0';}catch(e){}
+  function useSaved(){if(saved&&sv>cur)applyHtml(saved,sv);}
+  if(!navigator.onLine){useSaved();return;}
   fetch('https://fadynabil062.github.io/agenda/?v='+Date.now(),{cache:'no-store'})
   .then(function(r){return r.text();}).then(function(t){
    var m=t.match(/name="app-version" content="(\d+)"/);
-   if(m&&m[1]>cur){try{localStorage.setItem('agendaHtml',t);localStorage.setItem('agendaHtmlVer',m[1]);}catch(e){} applyHtml(t,m[1]);}
-  }).catch(function(){});
+   if(m&&m[1]>cur&&m[1]>sv){try{localStorage.setItem('agendaHtml',t);localStorage.setItem('agendaHtmlVer',m[1]);}catch(e){} applyHtml(t,m[1]);}
+   else useSaved();
+  }).catch(function(){useSaved();});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check); else check();
 })();
