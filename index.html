@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798234589"><meta charset="UTF-8">
+<meta name="app-version" content="1798237589"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -603,8 +603,9 @@ setTimeout(function(){if(!done&&errs.length<2)fail('انتهت المهلة');},
 var searchTimer=null;
 function fetchDB(cb){var done=false;function ok(db){if(done)return;done=true;try{localStorage.setItem('dbCache',JSON.stringify(db));}catch(e){}splitDB(db);cb(true);}
 window.sheetCallback=function(db){ok(db);};
-var sc=document.createElement('script');sc.src=SHEET_URL+'?callback=sheetCallback&t='+Date.now();sc.onload=sc.onerror=function(){sc.remove();};document.body.appendChild(sc);
-setTimeout(function(){if(!done)cb(false);},15000);}
+var sc=document.createElement('script');sc.src=SHEET_URL+'?callback=sheetCallback&t='+Date.now();document.body.appendChild(sc);
+fetch(SHEET_URL+'?callback=sheetCallback&t='+(Date.now()+1)).then(function(r){return r.text();}).then(function(t){var a=t.indexOf('('),b=t.lastIndexOf(')');ok(JSON.parse(t.slice(a+1,b))||[]);}).catch(function(){});
+setTimeout(function(){if(!done)cb(false);},8000);}
 function searchRender(){var q=val('search').trim();if(!q){render();return;}document.getElementById('list').innerHTML='<div style="text-align:center;color:#ffffff;font-size:16px;font-weight:bold;padding:28px 12px">جاري البحث في قاعدة العملاء...</div>';clearTimeout(searchTimer);
 try{if(!sheetDB.length){var _c=JSON.parse(localStorage.getItem('dbCache')||'null');if(_c&&_c.length)splitDB(_c);}}catch(e){}render();searchTimer=setTimeout(function(){document.getElementById('list').innerHTML='<div style="text-align:center;color:#ffffff;font-size:16px;font-weight:bold;padding:28px 12px;letter-spacing:.5px">جاري البحث في قاعدة العملاء...</div>';
 fetchDB(function(){render();});},600);}
@@ -806,7 +807,7 @@ function rejectDel(reqId){sendSheet({action:'delete',id:reqId});deleteApprovals=
 function runOp(btn,label,items,step,finish){
  if(btn._op)return;
  var box=document.createElement('div');
- box.style.cssText='display:flex;gap:8px;align-items:stretch;margin:8px 0;width:100%';
+ box.style.cssText='display:flex;gap:8px;align-items:stretch;margin:8px 0;width:100%;grid-column:1/-1';
  var prog=document.createElement('div');
  prog.style.cssText='flex:1;background:#141217;color:#ffffff;border:1px solid #8ec9f7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;padding:6px 4px;text-align:center';
  var pauseBtn=document.createElement('button');pauseBtn.type='button';pauseBtn.textContent='⏸ إيقاف مؤقت';
@@ -1297,7 +1298,7 @@ window.makeBackupExcel=function(){
  var _runOp=window.runOp;
  window.runOp=function(btn,label,items,step,finish){
   if(btn._op)return;
-  var box=document.createElement('div');box.style.cssText='display:flex;gap:8px;align-items:stretch;margin:8px 0;width:100%';
+  var box=document.createElement('div');box.style.cssText='display:flex;gap:8px;align-items:stretch;margin:8px 0;width:100%;grid-column:1/-1';
   var prog=document.createElement('div');prog.style.cssText='flex:1;background:#141217;color:#ffffff;border:1px solid #8ec9f7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;padding:6px 4px;text-align:center;word-break:break-all';
   var pauseBtn=document.createElement('button');pauseBtn.type='button';pauseBtn.textContent='⏸ إيقاف مؤقت';pauseBtn.style.cssText='flex:1;background:#8ec9f7;color:#000;margin:0;font-size:12px;padding:6px 4px';
   var stopBtn=document.createElement('button');stopBtn.type='button';stopBtn.textContent='⏹ إيقاف';stopBtn.style.cssText='flex:1;background:#c00;color:#fff;margin:0;font-size:12px;padding:6px 4px';
@@ -1311,12 +1312,12 @@ window.makeBackupExcel=function(){
    if(op.paused)return;
    if(op.i>=items.length){prog.textContent='جاري التأكد من قاعدة العملاء الخارجية...';try{await finish();}catch(e){}cleanup(label.indexOf('نسخ')>-1?'اتنسخ الكل ✓':label.indexOf('حذف')>-1?'اتحذف الكل ✓':'تمت الإضافة ✓');return;}
    try{await step(items[op.i],op.i);}catch(e){}
-   op.i++;prog.textContent=verb+op.i+' من '+items.length+'\n'+label;
+   op.i++;prog.textContent=verb+(btn._opCountFn?btn._opCountFn():op.i)+' من '+(btn._opTotal||items.length)+'\n'+label;
    if(!op.paused&&!op.stopped)setTimeout(tick,btn._opDelay||25);
   }
   pauseBtn.onclick=function(){op.paused=!op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';if(!op.paused)tick();};
   stopBtn.onclick=function(){op.stopped=true;op.paused=false;tick();};
-  prog.textContent=verb+'0 من '+items.length+'\n'+label;tick();
+  prog.textContent=verb+'0 من '+(btn._opTotal||items.length)+'\n'+label;tick();
  };
  function keyOf(c){return (c.landline||'')+'|'+(c.phone||'');}
  // 1+2+4+6 import: external only, never main page, verified counter, filename on button
@@ -1340,15 +1341,29 @@ window.makeBackupExcel=function(){
      if(keyOf(c)!=='|'&&exist[keyOf(c)])return;exist[keyOf(c)]=1;added.push(c);})(row);
    }
    if(!added.length){btn.textContent='تمت الإضافة ✓';setTimeout(function(){btn.textContent='استيراد ملف اكسيل';},4000);await syncExternalDB();return;}
-   btn._opDelay=120;
+   btn._opDelay=60;
+   var sent=[],verified=0;
+   btn._opTotal=added.length;btn._opCountFn=function(){return verified;};
+   async function verifySent(){
+     for(var a=0;a<6;a++){
+       await wait(1200);await syncExternalDB();
+       var have={};sheetDB.forEach(function(x){have[String(x.id)]=1;have[keyOf(x)]=1;});
+       var missing=sent.filter(function(c){return !have[String(c.id)]&&!have[keyOf(c)];});
+       verified=sent.length-missing.length;
+       if(!missing.length)break;
+       if(a===5)break;
+       for(var j=0;j<missing.length;j++){await sendSheet({client:missing[j]});await wait(150);}
+     }
+   }
    runOp(btn,label,added,async function(c,idx){
-     await sendSheet({client:c});
-     if((idx+1)%25===0){await wait(800);await syncExternalDB();}
+     await sendSheet({client:c});sent.push(c);
+     if((idx+1)%10===0||idx===added.length-1)await verifySent();
    },async function(){
      for(var round=0;round<8;round++){
        await wait(1500);await syncExternalDB();
        var have={};sheetDB.forEach(function(x){have[String(x.id)]=1;have[keyOf(x)]=1;});
        var missing=added.filter(function(c){return !have[String(c.id)]&&!have[keyOf(c)];});
+       verified=added.length-missing.length;
        if(!missing.length)break;
        for(var j=0;j<missing.length;j++){await sendSheet({client:missing[j]});await wait(150);}
      }
