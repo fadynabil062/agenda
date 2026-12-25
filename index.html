@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798230589"><meta charset="UTF-8">
+<meta name="app-version" content="1798234589"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -438,8 +438,7 @@ rows.push(row);});
 return rows;}
 function csvRows(text){return text.split(/\r?\n/).map(function(l){return l.split(/[,;\t]/).map(function(x){return x.replace(/^"|"$/g,'').trim();});});}
 async function importExcel(inp){var f=inp.files[0];inp.value='';if(!f)return;
-var _fk='importedFile_'+f.name+'_'+f.size+'_'+f.lastModified;
-try{if(localStorage.getItem(_fk)){alert('الملف ده موجود مسبقاً، اتضاف قبل كده');return;}localStorage.setItem(_fk,'1');}catch(e){}var btn=document.getElementById('importBtn');
+var btn=document.getElementById('importBtn');
 btn.textContent='جاري قراءة الملف...';
 try{var buf=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=rej;fr.readAsArrayBuffer(f);}),rows;
 if(/\.csv$/i.test(f.name))rows=csvRows(new TextDecoder().decode(buf));
@@ -604,8 +603,7 @@ setTimeout(function(){if(!done&&errs.length<2)fail('انتهت المهلة');},
 var searchTimer=null;
 function fetchDB(cb){var done=false;function ok(db){if(done)return;done=true;try{localStorage.setItem('dbCache',JSON.stringify(db));}catch(e){}splitDB(db);cb(true);}
 window.sheetCallback=function(db){ok(db);};
-var sc=document.createElement('script');sc.src=SHEET_URL+'?callback=sheetCallback&t='+Date.now();document.body.appendChild(sc);
-fetch(SHEET_URL+'?callback=sheetCallback&t='+(Date.now()+1)).then(function(r){return r.text();}).then(function(t){var a=t.indexOf('('),b=t.lastIndexOf(')');ok(JSON.parse(t.slice(a+1,b))||[]);}).catch(function(){});
+var sc=document.createElement('script');sc.src=SHEET_URL+'?callback=sheetCallback&t='+Date.now();sc.onload=sc.onerror=function(){sc.remove();};document.body.appendChild(sc);
 setTimeout(function(){if(!done)cb(false);},15000);}
 function searchRender(){var q=val('search').trim();if(!q){render();return;}document.getElementById('list').innerHTML='<div style="text-align:center;color:#ffffff;font-size:16px;font-weight:bold;padding:28px 12px">جاري البحث في قاعدة العملاء...</div>';clearTimeout(searchTimer);
 try{if(!sheetDB.length){var _c=JSON.parse(localStorage.getItem('dbCache')||'null');if(_c&&_c.length)splitDB(_c);}}catch(e){}render();searchTimer=setTimeout(function(){document.getElementById('list').innerHTML='<div style="text-align:center;color:#ffffff;font-size:16px;font-weight:bold;padding:28px 12px;letter-spacing:.5px">جاري البحث في قاعدة العملاء...</div>';
@@ -1291,7 +1289,7 @@ window.makeBackupExcel=function(){
  }
  window.purgeImportedFromMain=purgeImportedFromMain;
  window.syncExternalDB=async function(){var ok=await fetchExternal();if(ok){purgeImportedFromMain();renderDB(sheetDB);setCount();}return ok;};
- setTimeout(purgeImportedFromMain,800);
+ setTimeout(purgeImportedFromMain,800);try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('importedFile_')===0)localStorage.removeItem(k);});}catch(e){}
  // single send only (was fetch + form = double / lost under load)
  window.sendSheetRaw=function(data){try{var fd=new FormData();fd.append('payload',JSON.stringify(data));return fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:fd}).catch(function(){});}catch(e){return Promise.resolve();}};
  window.sendSheet=function(data){if(!navigator.onLine){try{var q=JSON.parse(localStorage.getItem('pendingSheet')||'[]');q.push(data);localStorage.setItem('pendingSheet',JSON.stringify(q));}catch(e){}return Promise.resolve();}return sendSheetRaw(data);};
@@ -1341,7 +1339,7 @@ window.makeBackupExcel=function(){
      c.mesh=meshFor(c.port,c.portType);
      if(keyOf(c)!=='|'&&exist[keyOf(c)])return;exist[keyOf(c)]=1;added.push(c);})(row);
    }
-   if(!added.length){btn.textContent='الملف موجود كله في قاعدة العملاء: '+f.name;setTimeout(function(){btn.textContent='استيراد ملف اكسيل';},4000);await syncExternalDB();return;}
+   if(!added.length){btn.textContent='تمت الإضافة ✓';setTimeout(function(){btn.textContent='استيراد ملف اكسيل';},4000);await syncExternalDB();return;}
    btn._opDelay=120;
    runOp(btn,label,added,async function(c,idx){
      await sendSheet({client:c});
@@ -1365,16 +1363,18 @@ window.makeBackupExcel=function(){
   if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='تأكيد حذف '+sheetDB.length+' من قاعده العملاء؟';
    setTimeout(function(){btn.dataset.confirm='';btn.textContent='حذف بيانات قاعده العملاء';},4000);return;}
   btn.dataset.confirm='';var ids=sheetDB.map(function(c){return String(c.id);});
-  btn._opDelay=120;
+  btn._opDelay=350;
   runOp(btn,'حذف بيانات قاعده العملاء',ids,async function(id,idx){
     await sendSheet({action:'delete',id:id});
-    if((idx+1)%25===0){await wait(800);await syncExternalDB();}
+    if((idx+1)%25===0){await wait(1000);await syncExternalDB();}
   },async function(){
-    for(var round=0;round<8;round++){
-      await wait(1500);await syncExternalDB();
+    var emptyChecks=0;
+    for(var round=0;round<40&&emptyChecks<2;round++){
+      await wait(2000);await syncExternalDB();
       var left=sheetDB.map(function(c){return String(c.id);});
-      if(!left.length)break;
-      for(var j=0;j<left.length;j++){await sendSheet({action:'delete',id:left[j]});await wait(150);}
+      if(!left.length){emptyChecks++;continue;}
+      emptyChecks=0;
+      for(var j=0;j<left.length;j++){await sendSheet({action:'delete',id:left[j]});await wait(350);}
     }
     await syncExternalDB();render();
   });
@@ -1413,6 +1413,33 @@ window.makeBackupExcel=function(){
  };
  // 6 entering DB always re-reads external
  var _renderDB=window.renderDB;
+})();
+</script>
+
+<script>
+/*dbTopBtns: nice X + reload beside it*/
+(function(){
+ var x=document.querySelector('#dbView button[onclick="askLogout()"]');
+ if(!x||document.getElementById('dbReloadBtn'))return;
+ var css='position:absolute;top:0;width:42px;height:42px;padding:0;margin:0;border-radius:50%;background:linear-gradient(145deg,#33264a,#17121f);color:#fff;border:1px solid rgba(168,130,220,.65);box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;z-index:99998;-webkit-tap-highlight-color:transparent';
+ x.style.cssText=css+';left:0;font-size:17px;font-weight:bold';
+ x.textContent='✕';x.title='تسجيل الخروج';
+ var r=document.createElement('button');r.type='button';r.id='dbReloadBtn';r.title='إعادة تحميل';
+ r.style.cssText=css+';left:50px;font-size:24px;font-weight:bold';
+ r.innerHTML='<span style="display:inline-block;line-height:1">⟳</span>';
+ r.onclick=async function(){
+  if(r.dataset.busy)return;r.dataset.busy='1';
+  var s=r.querySelector('span');
+  if(s){s.style.transition='transform .7s linear';s.style.transform='rotate(720deg)';}
+  var dc=document.getElementById('dbCount');var oldTxt=dc?dc.textContent:'';
+  if(dc)dc.textContent='جاري إعادة تحميل قاعدة البيانات...';
+  var syncing=(typeof syncExternalDB==='function')?syncExternalDB():Promise.resolve();
+  await Promise.race([syncing,new Promise(function(res){setTimeout(res,1200);})]);
+  if(dc&&dc.textContent==='جاري إعادة تحميل قاعدة البيانات...')dc.textContent='عدد العملاء في قاعدة البيانات: '+(window.sheetDB?sheetDB.length:0);
+  if(s){s.style.transition='none';s.style.transform='rotate(0deg)';}
+  r.dataset.busy='';
+ };
+ x.parentNode.insertBefore(r,x.nextSibling);
 })();
 </script>
 </body></html>
