@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1798216751"><meta charset="UTF-8">
+<meta name="app-version" content="1798217200"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -183,7 +183,7 @@ html{scroll-behavior:smooth}
 .client{padding:8px!important;font-size:16px!important;line-height:1.45!important}
 .client .actions{margin-top:6px}
 a.tel{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-*{overscroll-behavior:none}#lockBox{overscroll-behavior:contain !important}body::after{content:"";display:block;height:2px}/*dbScrollFlow*/#lockBox.db-mode{position:absolute !important;inset:auto !important;top:0;left:0;right:0;min-height:100%;overflow:visible !important}</style><style>.telbox{position:relative;padding-left:105px!important}.callbtn{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:#1a7f37;color:#fff!important;padding:2px 14px;border-radius:16px;text-decoration:none;font-weight:bold;white-space:nowrap}</style><style>
+*{overscroll-behavior:none}#lockBox{overscroll-behavior:contain !important}body::after{content:"";display:block;height:2px}</style><style>.telbox{position:relative;padding-left:105px!important}.callbtn{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:#1a7f37;color:#fff!important;padding:2px 14px;border-radius:16px;text-decoration:none;font-weight:bold;white-space:nowrap}</style><style>
 html{scroll-behavior:smooth}
 *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
 button{transition:transform .18s ease,background-color .3s ease,box-shadow .3s ease,opacity .3s ease!important}
@@ -966,7 +966,7 @@ deleteAllDB=function(btn){
  runOp=function(btn,label,items,step,finish){
   if(btn._op)return;
   var isSheet=(label.indexOf('حذف')>-1||label.indexOf('استيراد')>-1);
-  var box=document.createElement('div');
+  var box=document.createElement('div');box.id='opBox';
   box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:stretch;background:#232028;padding:6px;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.6)';
   var prog=document.createElement('div');
   prog.style.cssText='flex:1;background:#141217;color:#fff;border:1px solid #8ec9f7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;padding:10px 6px;text-align:center';
@@ -1092,8 +1092,7 @@ deleteAllDB=function(btn){
 setInterval(function(){
  var b=document.getElementById('lockBox');
  if(b&&b.style.display!=='none'){
-  if(document.body.scrollTop<1)document.body.scrollTop=1;
-  if(b.scrollTop<1)b.scrollTop=1;
+  if(document.body.scrollTop<200)document.body.scrollTop=200;
  }
 },400);
 </script>
