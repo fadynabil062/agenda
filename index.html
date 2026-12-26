@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802890821"><meta charset="UTF-8">
+<meta name="app-version" content="1802910827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -184,7 +184,7 @@ html{scroll-behavior:smooth}
 .client .actions{margin-top:6px}
 a.tel{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 *{overscroll-behavior:none}#lockBox{overscroll-behavior:none !important}body::after{content:"";display:block;height:2px}/*dbScrollStable*/#dbList .client{content-visibility:visible !important;contain-intrinsic-size:none !important;animation:none !important}/*dbPageRework: DB page flows in body like home page*/
-body.db-open>*:not(#lockBox):not(script):not(style):not(#approvalsView):not(#delApprovalsView):not(#adminDrawer):not(#drawerOverlay):not(#confirmBox):not(#opBox):not(#selBarDB):not(#logoutBox){display:none !important}
+body.db-open>*:not(#lockBox):not(script):not(style):not(#approvalsView):not(#delApprovalsView):not(#recentView):not(#adminDrawer):not(#drawerOverlay):not(#confirmBox):not(#opBox):not(#selBarDB):not(#logoutBox){display:none !important}
 #lockBox.db-mode{position:static !important;inset:auto !important;overflow:visible !important;background:#000 !important;padding:8px !important;min-height:100vh}
 #lockBox.db-mode>div{background:transparent !important;box-shadow:none !important;max-width:100% !important;margin:0 auto !important;padding:8px !important}
 /*noBlueTap*/*{-webkit-tap-highlight-color:transparent !important}*:focus,*:active{outline:none !important;box-shadow:none !important}@keyframes opIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}</style><style>.telbox{position:relative;padding-left:105px!important}.callbtn{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:#1a7f37;color:#fff!important;padding:2px 14px;border-radius:16px;text-decoration:none;font-weight:bold;white-space:nowrap}</style><style>
@@ -584,11 +584,11 @@ function logoutFromDrawer(){var d=document.getElementById('adminDrawer');if(d)d.
 var o=document.getElementById('drawerOverlay');if(o)o.classList.remove('open');askLogout();}
 function askLogout(){document.getElementById('logoutBox').style.display='flex';}
 function cancelLogout(){document.getElementById('logoutBox').style.display='none';}
-function confirmLogout(){document.getElementById('logoutBox').style.display='none';try{localStorage.removeItem('agendaAdmin');}catch(e){}
+function confirmLogout(){document.getElementById('logoutBox').style.display='none';try{localStorage.removeItem('agendaAdmin');localStorage.removeItem('adminDevice');}catch(e){}
 var d=document.getElementById('adminDrawer');if(d)d.classList.remove('open');
 var o=document.getElementById('drawerOverlay');if(o)o.classList.remove('open');
 closeLock();}
-function openLock(){var b=document.getElementById('lockBox'),l=document.getElementById('loginView'),d=document.getElementById('dbView');
+function openLock(){var __au=null;try{__au=localStorage.getItem('adminDevice');}catch(e){}if(__au){var a1=document.getElementById('adminNow');if(a1)a1.textContent=__au;var a2=document.getElementById('adminNow2');if(a2)a2.textContent=__au;showDB();return;}var b=document.getElementById('lockBox'),l=document.getElementById('loginView'),d=document.getElementById('dbView');
 b.classList.remove('closing','db-mode');b.style.background='rgba(0,0,0,.7)';b.style.padding='16px';
 l.classList.remove('view-out','view-in');d.classList.remove('view-out','view-in');
 l.style.display='block';d.style.display='none';document.getElementById('lockMsg').style.display='none';
@@ -604,7 +604,7 @@ function toggleAdminMenu(){var m=document.getElementById('adminMenu');m.style.di
 function checkLock(){var u=document.getElementById('lockUser').value.trim(),p=document.getElementById('lockPass').value.trim();
 if(!((u==='admin'||u==='فادي')&&p==='1997')){document.getElementById('lockMsg').style.display='block';return;}
 var a1=document.getElementById('adminNow');if(a1)a1.textContent=u;var a2=document.getElementById('adminNow2');if(a2)a2.textContent=u;
-try{localStorage.setItem('agendaAdmin',u);}catch(e){}
+try{localStorage.setItem('agendaAdmin',u);localStorage.setItem('adminDevice',u);}catch(e){}
 showDB();}
 function showDB(instant){var box=document.getElementById('lockBox'),lv=document.getElementById('loginView'),dv=document.getElementById('dbView');
 lv.classList.remove('view-in');if(!instant)lv.classList.add('view-out');
@@ -750,7 +750,7 @@ render();
 
 </div>
 </div></div>
-<div id="drawerOverlay" onclick="toggleAdminMenu2()"></div><div id="adminDrawer"><button type="button" class="admin-menu-item" onclick="openApprovals()"><span>موافقات التغييرات</span><span id="reqCount" class="req-count">0</span></button><button type="button" class="admin-menu-item" onclick="openDelApprovals()"><span>طلب حذف بيان</span><span id="delReqCount" class="req-count">0</span></button><div id="drawerActive" style="font-weight:bold;font-size:18px"><span style="color:#1a7f37">●</span> نشط الان: <span id="adminNow2"></span></div><button type="button" class="admin-menu-item" style="color:#c00;margin-top:6px" onclick="logoutFromDrawer()"><span>تسجيل الخروج</span></button></div><div id="approvalsView" style="display:none;position:fixed;inset:0;background:#5B2D90;z-index:4000;padding:12px;overflow:auto"><h2 style="text-align:center;color:#fff;background:#000;border:2px solid #000;border-radius:10px;padding:10px">موافقات التغيير</h2><div id="approvalsList"></div><button type="button" onclick="closeApprovals()" style="width:100%;background:#000;color:#fff;margin-top:10px">رجوع</button></div><div id="delApprovalsView" style="display:none;position:fixed;inset:0;background:#232028;z-index:4000;padding:12px;overflow:auto"><h2 style="text-align:center;color:#fff;background:#000;border:2px solid #000;border-radius:10px;padding:10px">طلب حذف بيان</h2><div id="delApprovalsList"></div><button type="button" onclick="closeDelApprovals()" style="width:100%;background:#000;color:#fff;margin-top:10px">رجوع</button></div><iframe name="sheetFrame" style="display:none"></iframe>
+<div id="drawerOverlay" onclick="toggleAdminMenu2()"></div><div id="adminDrawer"><button type="button" class="admin-menu-item" onclick="openApprovals()"><span>موافقات التغييرات</span><span id="reqCount" class="req-count">0</span></button><button type="button" class="admin-menu-item" onclick="openDelApprovals()"><span>طلب حذف بيان</span><span id="delReqCount" class="req-count">0</span></button><button type="button" id="recentMenuBtn" class="admin-menu-item" onclick="openRecent()"><span>المضاف حديثا</span><span id="recentCount" class="req-count">0</span></button><div id="drawerActive" style="font-weight:bold;font-size:18px"><span style="color:#1a7f37">●</span> نشط الان: <span id="adminNow2"></span></div><button type="button" class="admin-menu-item" onclick="goHomeAdmin()"><span>الصفحة الرئيسية</span><span>🏠</span></button><button type="button" class="admin-menu-item" style="color:#c00;margin-top:6px" onclick="logoutFromDrawer()"><span>تسجيل الخروج</span></button></div><div id="approvalsView" style="display:none;position:fixed;inset:0;background:#5B2D90;z-index:4000;padding:12px;overflow:auto"><h2 style="text-align:center;color:#fff;background:#000;border:2px solid #000;border-radius:10px;padding:10px">موافقات التغيير</h2><div id="approvalsList"></div><button type="button" onclick="closeApprovals()" style="width:100%;background:#000;color:#fff;margin-top:10px">رجوع</button></div><div id="recentView" style="display:none;position:fixed;inset:0;background:#232028;z-index:4500;padding:12px;overflow:auto"><h2 style="text-align:center;color:#fff;background:#000;border:2px solid #000;border-radius:10px;padding:10px">المضاف حديثا</h2><div id="recentList"></div><button type="button" onclick="closeRecent()" style="width:100%;background:#000;color:#fff;margin-top:10px">رجوع</button></div><div id="delApprovalsView" style="display:none;position:fixed;inset:0;background:#232028;z-index:4000;padding:12px;overflow:auto"><h2 style="text-align:center;color:#fff;background:#000;border:2px solid #000;border-radius:10px;padding:10px">طلب حذف بيان</h2><div id="delApprovalsList"></div><button type="button" onclick="closeDelApprovals()" style="width:100%;background:#000;color:#fff;margin-top:10px">رجوع</button></div><iframe name="sheetFrame" style="display:none"></iframe>
 
 
 
@@ -936,7 +936,7 @@ deleteAllDB=function(btn){
      if(el.scrollHeight>el.clientHeight&&el.scrollTop>0)return;
      el=el.parentElement;
    }
-   var se=document.scrollingElement||document.documentElement;if(se.scrollTop<=0&&document.body.scrollTop<=0)e.preventDefault();
+   var se=document.scrollingElement||document.documentElement;/*scrollUnlock*/
  },{passive:false});
  try{
   if(localStorage.getItem('agendaReset20261225')!=='1'){
@@ -974,7 +974,7 @@ deleteAllDB=function(btn){
 (function(){
  function dbOpen(){var d=document.getElementById('dbView'),b=document.getElementById('lockBox');return d&&b&&b.style.display!=='none'&&d.style.display!=='none';}
  function logoutDB(){
-  try{localStorage.removeItem('agendaAdmin');}catch(e){}
+  try{localStorage.removeItem('agendaAdmin');localStorage.removeItem('adminDevice');}catch(e){}
   var b=document.getElementById('lockBox'),d=document.getElementById('dbView'),l=document.getElementById('loginView'),a=document.getElementById('approvalsView');
   if(a)a.style.display='none';
   if(d){d.style.display='none';d.classList.remove('shifted','view-in');}
@@ -1111,7 +1111,7 @@ deleteAllDB=function(btn){
  document.addEventListener('touchmove',function(e){
   var y=e.touches[0].clientY,box=document.getElementById('lockBox');
   var sc=document.body;
-  if(sc.scrollTop<=0&&y>startY)e.preventDefault();
+  /*scrollUnlock*/
   startY=y;
  },{passive:false});
  /* logo click focuses username */
@@ -1130,8 +1130,8 @@ deleteAllDB=function(btn){
 (function(){
  function guard(el){
   if(!el||el.__ptrTop)return;el.__ptrTop=1;
-  el.addEventListener('scroll',function(){if(el.scrollTop<1)el.scrollTop=1;},{passive:true});
-  if(el.scrollTop<1)el.scrollTop=1;
+  /*scrollUnlock*/
+  /*scrollUnlock*/
  }
  guard(document.body);guard(document.getElementById('lockBox'));
  var origShowDB=window.showDB;
@@ -1198,7 +1198,7 @@ document.addEventListener('visibilitychange',function(){
 window.cancelLogout=function(){document.getElementById('logoutBox').style.display='none';};
 window.confirmLogout=function(){
  document.getElementById('logoutBox').style.display='none';
- try{localStorage.removeItem('dbSession');sessionStorage.removeItem('dbSession');localStorage.removeItem('agendaAdmin');}catch(e){}
+ try{localStorage.removeItem('dbSession');sessionStorage.removeItem('dbSession');localStorage.removeItem('agendaAdmin');localStorage.removeItem('adminDevice');}catch(e){}
  var b=document.getElementById('lockBox'),d=document.getElementById('dbView'),l=document.getElementById('loginView');
  document.body.classList.remove('db-open');
  if(b){b.style.display='none';b.classList.remove('closing','db-mode');}
@@ -1319,7 +1319,7 @@ saveClient=function(){
   btn.disabled=false;btn.textContent=oldTxt;
   if(pendingReqId){pendingReqId=null;clearForm();msg.textContent='تم إرسالها الي الادمن للموافقه';msg.style.color='#1a7f37';msg.style.display='block';setTimeout(function(){msg.style.display='none';msg.style.color='';msg.textContent='ادخل البيانات';},4000);render();return;}
   var cs=getClients();if(editId)cs=cs.map(function(c){return c.id===editId?client:c;});else cs.unshift(client);
-  setClients(cs);lastSavedId=client.id;clearForm();render();
+  setClients(cs);lastSavedId=client.id;if(window.__onClientSaved)window.__onClientSaved(client);clearForm();render();
  }).catch(function(){
   btn.disabled=false;btn.textContent=oldTxt;
   btn.disabled=true;btn.textContent='جاري الحفظ...';setTimeout(function(){saveClient();},2000);return;
@@ -1381,11 +1381,11 @@ function deleteExternalFirst(ids,btn,label){
  prog.textContent='تم 0 من '+ids.length;
  pauseBtn.onclick=function(){op.paused=!op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
  stopBtn.onclick=function(){op.stopped=true;op.paused=false;};
- function waitPaused(){return new Promise(function(res){(function chk(){if(!op.paused||op.stopped)res();else setTimeout(chk,300);})();});}
+ function waitPaused(){return new Promise(function(res){(function chk(){if(!op.paused||op.stopped)res();else bgTimeout(chk,300);})();});}
  function tryDelete(id){
   return sendExternalFast({action:'delete',id:id}).catch(function(){
    if(op.stopped)return;
-   return new Promise(function(res){setTimeout(res,1500);}).then(function(){return waitPaused();}).then(function(){if(!op.stopped)return tryDelete(id);});
+   return new Promise(function(res){bgTimeout(res,1500);}).then(function(){return waitPaused();}).then(function(){if(!op.stopped)return tryDelete(id);});
   });
  }
  (async function(){
@@ -1396,7 +1396,7 @@ function deleteExternalFirst(ids,btn,label){
    if(op.stopped)break;
    sheetDB=sheetDB.filter(function(c){return String(c.id)!==String(ids[k]);});
    setClients(getClients().filter(function(c){return String(c.id)!==String(ids[k]);}));
-   op.i++;prog.textContent='تم '+op.i+' من '+ids.length;
+   op.i++;try{if(op.i<ids.length)localStorage.setItem('pendingOp',JSON.stringify({label:'حذف',items:ids.slice(op.i)}));else localStorage.removeItem('pendingOp');}catch(e){}prog.textContent='تم '+op.i+' من '+ids.length;
    var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;
    renderDB(sheetDB);render();
   }
@@ -1421,6 +1421,14 @@ importExcel=async function(inp){
    if(row.join(' ').indexOf('اسم العميل')>-1){Object.keys(headNames).forEach(function(k){var idx=row.indexOf(headNames[k]);if(idx>-1)colMap[k]=idx;});continue;}
    var col=function(k){return row[colMap[k]]||'';};
    var c={id:Date.now()*1000+((window.__impSeq=(window.__impSeq||0)+1)%1000)+i*0,name:col('name'),address:col('address'),landline:col('landline'),phone:col('phone'),cabinet:col('cabinet'),box:col('box'),terminal:col('terminal'),dakhl:col('dakhl'),port:col('port'),portType:'huawei',notes:col('notes'),date:new Date().toLocaleDateString('en-GB'),mesh:'',local:0};
+   /* shiftGuard: port has text (notes shifted into port) -> move back */
+   if(c.port&&!/^\d+$/.test(String(c.port).trim())){
+    var __pt=String(c.port).trim();
+    var __tm=__pt.match(/(?:ترمينال|ترمنال)\s*[:：]?\s*(\d+)/);
+    var __note=__pt.replace(/(?:ترمينال|ترمنال)\s*[:：]?\s*\d+/,'').replace(/[-–—]+\s*$/,'').replace(/^[-–—]+\s*/,'').trim();
+    if(__note)c.notes=c.notes?(c.notes+' '+__note):__note;
+    c.port=c.dakhl;c.dakhl=c.terminal;c.terminal=__tm?__tm[1]:'';
+   }
    c.mesh=meshFor(c.port,c.portType);
    var dupKey=(c.landline||'')+'|'+(c.phone||'');
    if(dupKey!=='|'&&(window.__impReserved.has(dupKey)||sheetDB.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})||added.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})))continue;
@@ -1446,14 +1454,14 @@ importExcel=async function(inp){
  var acts=document.querySelector('.db-actions');
  var __wraps=document.querySelectorAll('.impWrap');var __last=__wraps.length?__wraps[__wraps.length-1]:null;if(__last&&__last!==wrap)__last.parentNode.insertBefore(wrap,__last.nextSibling);else if(acts&&acts.parentNode)acts.parentNode.insertBefore(wrap,acts.nextSibling);else btn.parentNode.insertBefore(wrap,btn.nextSibling);
   var op={paused:false,stopped:false};
-  prog.textContent=f.name+': تم 0 من '+added.length;
+  prog.textContent='تم 0 من '+added.length;
   pauseBtn.onclick=function(){op.paused=!op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
   stopBtn.onclick=function(){op.stopped=true;op.paused=false;};
-  var waitPaused=function(){return new Promise(function(res){(function chk(){if(!op.paused||op.stopped)res();else setTimeout(chk,300);})();});};
+  var waitPaused=function(){return new Promise(function(res){(function chk(){if(!op.paused||op.stopped)res();else bgTimeout(chk,300);})();});};
   var tryAdd=function(c){
    return sendExternalFast({client:c}).catch(function(){
     if(op.stopped)return;
-    return new Promise(function(res){setTimeout(res,1500);}).then(waitPaused).then(function(){if(!op.stopped)return tryAdd(c);});
+    return new Promise(function(res){bgTimeout(res,1500);}).then(waitPaused).then(function(){if(!op.stopped)return tryAdd(c);});
    });
   };
   for(var k=0;k<added.length;k++){
@@ -1462,12 +1470,13 @@ importExcel=async function(inp){
    await tryAdd(added[k]);
    if(op.stopped)break;
    sheetDB.push(added[k]);
-   prog.textContent=f.name+': تم '+(k+1)+' من '+added.length;
+   try{if(k+1<added.length)localStorage.setItem('pendingOp',JSON.stringify({label:'استيراد',items:added.slice(k+1)}));else localStorage.removeItem('pendingOp');}catch(e){}
+   prog.textContent='تم '+(k+1)+' من '+added.length;
    var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;
    renderDB(sheetDB);
   }
   added.forEach(function(c){if(c.__dupKey)window.__impReserved.delete(c.__dupKey);delete c.__dupKey;});__impDone();(typeof wrap!=='undefined'&&wrap?wrap.remove():bar.remove());renderDB(sheetDB);render();
-  if(!op.stopped){showOpMsg('تم إنجاز المهمة ✓',500);if(!window.__impActive){btn.textContent='تمت الإضافة ✓';setTimeout(function(){if(!window.__impActive)btn.textContent='استيراد ملف اكسيل';},1800);}}else if(!window.__impActive)btn.textContent='استيراد ملف اكسيل';
+  if(!op.stopped){showOpMsg('تم إنجاز المهمة ✓',500);if(window.__doneSound)window.__doneSound();if(!window.__impActive){btn.textContent='تمت الإضافة ✓';setTimeout(function(){if(!window.__impActive)btn.textContent='استيراد ملف اكسيل';},1800);}}else if(!window.__impActive)btn.textContent='استيراد ملف اكسيل';
  }catch(err){__impDone();btn.textContent='خطأ: '+((err&&err.message)||err);setTimeout(function(){if(!window.__impActive)btn.textContent='استيراد ملف اكسيل';},2500);}
 };
 </script>
@@ -1583,5 +1592,287 @@ setInterval(function(){
  var inDB=lb&&dv&&lb.classList.contains('db-mode')&&lb.style.display!=='none'&&dv.style.display!=='none';
  document.querySelectorAll('.impFloatBar').forEach(function(bar){bar.style.display=inDB?'flex':'none';});
 },200);
+</script>
+
+<script>
+/* multiFileRestore: pick several excel files at once, each imports with its own bar */
+(function(){
+ var inp=document.getElementById('excelFile');
+ if(inp)inp.setAttribute('multiple','');
+ var orig=window.importExcel;
+ if(typeof orig!=='function')return;
+ window.importExcel=function(el){
+  var files=Array.prototype.slice.call(el.files||[]);
+  if(files.length<=1)return orig(el);
+  el.value='';
+  files.forEach(function(f){orig({files:[f],value:''});});
+ };
+})();
+/* scrollTopBtn removed */
+</script>
+<style>
+/* impBarFix: keep operation bar one neat row */
+.impFloatBar,#delFloatBar{align-items:center!important}
+.impFloatBar>*,#delFloatBar>*{white-space:nowrap!important;min-height:44px!important}
+.impFloatBar>div:first-child,#delFloatBar>div:first-child{overflow:hidden;text-overflow:ellipsis}
+</style>
+<style>
+/* cabScrollFix: allow page scroll by touch over cabinet list */
+#cabBtn,#cabList,.cab-opt{touch-action:pan-y!important}
+</style>
+
+<style>
+/* mainScrollFix: normal page scrolling, no fixed body */
+html,body{height:auto!important;min-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;position:static!important;inset:auto!important;-webkit-overflow-scrolling:touch}
+</style>
+<style>
+/* scrollUnlock2 */
+html,body{touch-action:pan-y!important;overscroll-behavior-y:auto!important}
+</style>
+<style>
+/* cabFloatFix: cabinet list floats over page, page scroll untouched */
+.cab-opt{touch-action:pan-y!important}
+/* scrollTopBtn restored */
+#scrollTopBtn{position:fixed;bottom:20px;left:16px;width:52px;height:52px;border-radius:50%;border:1.5px solid #8e6cc8;background:linear-gradient(135deg,#3a2d52,#1d1828);color:#e6dcff;font-size:24px;line-height:1;cursor:pointer;z-index:9990;box-shadow:0 10px 24px rgba(0,0,0,.65);opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .35s ease,transform .35s ease;margin:0;padding:0}
+#scrollTopBtn.show{opacity:.96;transform:none;pointer-events:auto}
+</style>
+<script>
+/* scrollTopBtn restored */
+(function(){
+ var btn=document.createElement('button');
+ btn.id='scrollTopBtn';btn.type='button';btn.textContent='\u2191';
+ document.body.appendChild(btn);
+ function check(){
+  var lb=document.getElementById('lockBox');
+  var y=Math.max(window.scrollY||0,document.documentElement.scrollTop||0,lb?lb.scrollTop||0:0);
+  var login=document.getElementById('loginView');
+  var inLogin=login&&login.style.display!=='none'&&login.offsetParent!==null;
+  btn.classList.toggle('show',y>300&&!inLogin);
+ }
+ window.addEventListener('scroll',check,{passive:true});
+ document.addEventListener('scroll',check,{passive:true,capture:true});
+ setInterval(check,400);
+ btn.onclick=function(){
+  var lb=document.getElementById('lockBox');
+  if(lb&&lb.scrollTop>0)lb.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});
+ };
+ check();
+})();
+</script>
+<style>
+/* cabInFlowFix: list back in page flow; no clipped/transformed box capturing touch */
+#cabList{position:static!important;transform:none!important;touch-action:pan-y!important}
+#cabList.open{max-height:none!important;overflow:visible!important}
+.cab-opt{touch-action:pan-y!important}
+.cab-opt:active{transform:none!important}
+</style>
+<script>/* portOptional: port is not required to save */(function(){var p=document.getElementById('port');if(p)p.removeAttribute('required');})();</script>
+<script>
+/* opKeepAlive: keep import/delete running in background / screen sleep */
+(function(){
+ var ctx=null,osc=null,gain=null,wl=null;
+ function opRunning(){return !!document.querySelector('.impFloatBar,#delFloatBar,#opBox');}
+ function startAudio(){
+  try{
+   if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
+    osc=ctx.createOscillator();gain=ctx.createGain();gain.gain.value=0.0001;osc.frequency.value=30;
+    osc.connect(gain);gain.connect(ctx.destination);osc.start();}
+   if(ctx.state==='suspended')ctx.resume();
+  }catch(e){}
+ }
+ function stopAudio(){try{if(ctx&&ctx.state==='running')ctx.suspend();}catch(e){}}
+ async function lock(){
+  try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&(!wl||wl.released))wl=await navigator.wakeLock.request('screen');}catch(e){}
+ }
+ function check(){
+  if(opRunning()){startAudio();lock();}
+  else{stopAudio();try{if(wl&&!wl.released)wl.release();}catch(e){}wl=null;}
+ }
+ document.addEventListener('click',function(){setTimeout(check,300);},true);
+ document.addEventListener('visibilitychange',function(){check();});
+ window.addEventListener('online',check);
+ window.addEventListener('pageshow',check);
+ setInterval(check,2000);
+})();
+</script>
+<script>
+/* doneSound: notification sound + vibration when import finishes */
+(function(){
+ var ctx=null;
+ function ensure(){
+  try{
+   if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)ctx=new AC();}
+   if(ctx&&ctx.state==='suspended')ctx.resume();
+  }catch(e){}
+ }
+ document.addEventListener('click',ensure,true);
+ window.__doneSound=function(){
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}
+  ensure();if(!ctx)return;
+  try{
+   var t=ctx.currentTime;
+   [[880,0],[1174.66,0.18],[1567.98,0.36]].forEach(function(n){
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.value=n[0];
+    g.gain.setValueAtTime(0.0001,t+n[1]);
+    g.gain.exponentialRampToValueAtTime(0.5,t+n[1]+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+n[1]+0.35);
+    o.connect(g);g.connect(ctx.destination);
+    o.start(t+n[1]);o.stop(t+n[1]+0.4);
+   });
+  }catch(e){}
+  try{
+   if('Notification' in window&&Notification.permission==='granted'){
+    new Notification('تمت الإضافة ✓',{body:'خلص استيراد الملف'});
+   }
+  }catch(e){}
+ };
+})();
+</script>
+<script>
+/* recentAdded: sound+badge on save, recent page in drawer, save to DB internal */
+(function(){
+ function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+ function getRecent(){try{return JSON.parse(localStorage.getItem('recentAdded')||'[]');}catch(e){return[];}}
+ function badge(){return parseInt(localStorage.getItem('saveBadge')||'0',10)||0;}
+ function setBadge(n){
+  try{localStorage.setItem('saveBadge',String(n));}catch(e){}
+  try{if(navigator.setAppBadge)navigator.setAppBadge(n);}catch(e){}
+  var el=document.getElementById('recentCount');if(el)el.textContent=n;
+ }
+ window.__onClientSaved=function(client){
+  try{
+   if(typeof sheetDB!=='undefined'&&!sheetDB.some(function(c){return String(c.id)===String(client.id);})){
+    var copy=Object.assign({},client);copy.local=0;sheetDB.unshift(copy);
+    if(typeof renderDB==='function')renderDB(sheetDB);
+    var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;
+   }
+  }catch(e){}
+  try{
+   var r=getRecent().filter(function(c){return String(c.id)!==String(client.id);});
+   r.unshift(client);localStorage.setItem('recentAdded',JSON.stringify(r.slice(0,500)));
+  }catch(e){}
+  setBadge(badge()+1);
+  if(window.__doneSound)window.__doneSound();
+ };
+ function card(c){
+  var rows=[['العنوان',c.address],['الرقم الارضي',c.landline],['رقم التليفون',c.phone],['كابينه',c.cabinet],['بوكس',c.box],['ترمينال',c.terminal],['دخل',c.dakhl],['بورت',c.port],['ملاحظات',c.notes],['تاريخ',c.date]];
+  var h='<div class="client" style="margin:0 0 10px"><div class="cname"><b>اسم العميل:</b> <span>'+esc(c.name)+'</span></div><div class="cgrid">';
+  rows.forEach(function(r){if(r[1]!==''&&r[1]!=null)h+='<div class="citem"><b>'+r[0]+':</b> <span>'+esc(r[1])+'</span></div>';});
+  return h+'</div><button type="button" class="copy" style="width:100%;margin-top:8px" onclick="copyRecent(\''+c.id+'\',this)">نسخ</button></div>';
+ }
+ window.copyRecent=function(id,btn){
+  var c=getRecent().find(function(x){return String(x.id)===String(id);});if(!c)return;
+  var txt=(typeof clientText==='function')?clientText(c):JSON.stringify(c);
+  function done(){if(btn){btn.textContent='اتنسخ ✓';setTimeout(function(){btn.textContent='نسخ';},1500);}}
+  function fallback(){var t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}t.remove();done();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(fallback);else fallback();
+ };
+ window.openRecent=function(){
+  var v=document.getElementById('recentView');if(!v)return;
+  var r=getRecent();
+  document.getElementById('recentList').innerHTML=r.length?r.map(card).join(''):'<div style="text-align:center;color:#fff;font-weight:bold;padding:20px">لا يوجد بيانات</div>';
+  v.style.display='block';v.classList.add('open');
+  setBadge(0);try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}
+  var d=document.getElementById('adminDrawer');if(d)d.classList.remove('open');
+  var o=document.getElementById('drawerOverlay');if(o)o.classList.remove('open');
+  var dv=document.getElementById('dbView');if(dv)dv.classList.remove('shifted');
+ };
+ window.closeRecent=function(){var v=document.getElementById('recentView');if(v){v.classList.remove('open');v.style.display='none';}};
+ function init(){
+  var drawer=document.getElementById('adminDrawer');
+  if(drawer&&!document.getElementById('recentMenuBtn')){
+   var b=document.createElement('button');b.type='button';b.id='recentMenuBtn';b.className='admin-menu-item';
+   b.innerHTML='<span>المضاف حديثا</span><span id="recentCount" class="req-count">'+badge()+'</span>';
+   b.onclick=window.openRecent;
+   var act=document.getElementById('drawerActive');
+   if(act)drawer.insertBefore(b,act);else drawer.appendChild(b);
+  }
+  if(!document.getElementById('recentView')){
+   var v=document.createElement('div');v.id='recentView';
+   v.style.cssText='display:none;position:fixed;inset:0;background:#232028;z-index:4000;padding:12px;overflow:auto';
+   v.innerHTML='<h2 style="text-align:center;color:#fff;background:#000;border:2px solid #000;border-radius:10px;padding:10px">المضاف حديثا</h2><div id="recentList"></div><button type="button" onclick="closeRecent()" style="width:100%;background:#000;color:#fff;margin-top:10px">رجوع</button>';
+   document.body.appendChild(v);
+  }
+  setBadge(badge());
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ setTimeout(init,800);
+})();
+</script>
+<style>/* recentPageShow */ body.db-open>#recentView#recentView#recentView.open{display:block!important} #recentView.open{display:block!important;z-index:4500!important}</style>
+<script>
+/* teamSaveAlert: alert owner when someone from team saves a client */
+(function(){
+ function known(){try{return new Set(JSON.parse(localStorage.getItem('knownIds')||'[]'));}catch(e){return new Set();}}
+ function saveKnown(set){try{localStorage.setItem('knownIds',JSON.stringify(Array.from(set).slice(-20000)));}catch(e){}}
+ document.addEventListener('click',function once(){
+  document.removeEventListener('click',once,true);
+  try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
+ },true);
+ function poll(){
+  if(window.__impActive||document.querySelector('.impFloatBar,#delFloatBar'))return;
+  if(typeof fetchDB!=='function')return;
+  fetchDB(function(ok){
+   if(!ok||typeof sheetDB==='undefined')return;
+   var k=known(),first=!localStorage.getItem('knownIds');
+   var mine=new Set();
+   try{JSON.parse(localStorage.getItem('recentAdded')||'[]').forEach(function(c){mine.add(String(c.id));});}catch(e){}
+   var fresh=sheetDB.filter(function(c){return !k.has(String(c.id))&&!mine.has(String(c.id));});
+   sheetDB.forEach(function(c){k.add(String(c.id));});
+   saveKnown(k);
+   function freshReqs(list,key){
+    var seen;try{seen=new Set(JSON.parse(localStorage.getItem(key)||'[]'));}catch(e){seen=new Set();}
+    var base=!localStorage.getItem(key);
+    var out=(list||[]).filter(function(x){return !seen.has(String(x.reqId));});
+    (list||[]).forEach(function(x){seen.add(String(x.reqId));});
+    try{localStorage.setItem(key,JSON.stringify(Array.from(seen).slice(-5000)));}catch(e){}
+    return base?[]:out;
+   }
+   var freshEdit=freshReqs(typeof approvals!=='undefined'?approvals:[],'knownEditReqs');
+   var freshDel=freshReqs(typeof deleteApprovals!=='undefined'?deleteApprovals:[],'knownDelReqs');
+   if(first)fresh=[];
+   var total=fresh.length+freshEdit.length+freshDel.length;
+   if(!total||!(localStorage.getItem('adminDevice')||localStorage.getItem('agendaAdmin')))return;
+   try{
+    var r=JSON.parse(localStorage.getItem('recentAdded')||'[]');
+    fresh.forEach(function(c){r=r.filter(function(x){return String(x.id)!==String(c.id);});r.unshift(c);});
+    localStorage.setItem('recentAdded',JSON.stringify(r.slice(0,500)));
+    var n=(parseInt(localStorage.getItem('saveBadge')||'0',10)||0)+total;
+    localStorage.setItem('saveBadge',String(n));
+    if(navigator.setAppBadge)navigator.setAppBadge(n);
+    var el=document.getElementById('recentCount');if(el)el.textContent=n;
+   }catch(e){}
+   if(window.__doneSound)window.__doneSound();
+   try{
+    if('Notification' in window&&Notification.permission==='granted'){
+     var msgs=[];
+     fresh.forEach(function(c){msgs.push('عميل جديد من التيم: '+(c.name||''));});
+     freshEdit.forEach(function(x){msgs.push('طلب تعديل بيان: '+((x.client||{}).name||''));});
+     freshDel.forEach(function(x){msgs.push('طلب حذف بيان: '+((x.client||{}).name||''));});
+     new Notification('تنبيه أدمن 🔔',{body:msgs.join('\n')});
+    }
+   }catch(e){}
+   try{if(typeof renderDB==='function')renderDB(sheetDB);}catch(e){}
+  });
+ }
+ setTimeout(poll,1500);
+ setInterval(poll,30000);
+ var lastPoll=0;
+ function pollSoon(){var now=Date.now();if(now-lastPoll<5000)return;lastPoll=now;poll();}
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)pollSoon();});
+ window.addEventListener('focus',pollSoon);
+})();
+</script>
+<script>
+/* goHomeAdmin: leave DB to main page without logout */
+window.goHomeAdmin=function(){
+ var d=document.getElementById('adminDrawer');if(d)d.classList.remove('open');
+ var o=document.getElementById('drawerOverlay');if(o)o.classList.remove('open');
+ var dv=document.getElementById('dbView');if(dv)dv.classList.remove('shifted');
+ if(typeof closeLock==='function')closeLock();
+ window.scrollTo({top:0,behavior:'smooth'});
+};
 </script>
 </body></html>
