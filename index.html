@@ -1408,7 +1408,7 @@ function deleteExternalFirst(ids,btn,label){
 <script>
 /* importExternalFirst */
 importExcel=async function(inp){
- var f=inp.files[0];inp.value='';if(!f)return;
+ var f=inp.files[0];inp.value='';if(!f)return;window.__impActive=(window.__impActive||0)+1;window.__impReserved=window.__impReserved||new Set();var __impDone=function(){window.__impActive=Math.max(0,(window.__impActive||1)-1);};
  var btn=document.getElementById('importBtn');btn.textContent='جاري قراءة الملف...';
  try{
   var buf=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=rej;fr.readAsArrayBuffer(f);});
@@ -1420,16 +1420,15 @@ importExcel=async function(inp){
    if(!row.join('').trim())continue;
    if(row.join(' ').indexOf('اسم العميل')>-1){Object.keys(headNames).forEach(function(k){var idx=row.indexOf(headNames[k]);if(idx>-1)colMap[k]=idx;});continue;}
    var col=function(k){return row[colMap[k]]||'';};
-   var c={id:Date.now()+i,name:col('name'),address:col('address'),landline:col('landline'),phone:col('phone'),cabinet:col('cabinet'),box:col('box'),terminal:col('terminal'),dakhl:col('dakhl'),port:col('port'),portType:'huawei',notes:col('notes'),date:new Date().toLocaleDateString('en-GB'),mesh:'',local:0};
+   var c={id:Date.now()*1000+((window.__impSeq=(window.__impSeq||0)+1)%1000)+i*0,name:col('name'),address:col('address'),landline:col('landline'),phone:col('phone'),cabinet:col('cabinet'),box:col('box'),terminal:col('terminal'),dakhl:col('dakhl'),port:col('port'),portType:'huawei',notes:col('notes'),date:new Date().toLocaleDateString('en-GB'),mesh:'',local:0};
    c.mesh=meshFor(c.port,c.portType);
    var dupKey=(c.landline||'')+'|'+(c.phone||'');
-   if(dupKey!=='|'&&(sheetDB.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})||added.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})))continue;
-   added.push(c);
+   if(dupKey!=='|'&&(window.__impReserved.has(dupKey)||sheetDB.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})||added.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})))continue;
+   if(dupKey!=='|')window.__impReserved.add(dupKey);c.__dupKey=dupKey;added.push(c);
   }
-  if(!added.length){btn.textContent='الملف فاضي، مفيش عملاء';setTimeout(function(){btn.textContent='استيراد ملف اكسيل';},2000);return;}
+  if(!added.length){__impDone();btn.textContent='الملف فاضي، مفيش عملاء';setTimeout(function(){btn.textContent='استيراد ملف اكسيل';},2000);return;}
   btn.textContent='استيراد ملف اكسيل';
-  var old=document.getElementById('delFloatBar');if(old)old.remove();
-  var bar=document.createElement('div');bar.id='delFloatBar';
+  var bar=document.createElement('div');bar.id='impFloatBar_'+Date.now()+'_'+Math.floor(Math.random()*1e6);bar.className='impFloatBar';
   bar.style.cssText='width:100%;box-sizing:border-box;background:rgba(35,32,40,.97);padding:8px;border:2px solid #8e6cc8;border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.65),0 2px 6px rgba(142,108,200,.35);display:flex;gap:8px;align-items:stretch;margin:0';
   var prog=document.createElement('div');
   prog.style.cssText='flex:1.4;background:#141217;color:#fff;border:1px solid #8ec9f7;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;padding:10px 4px;text-align:center';
@@ -1441,13 +1440,13 @@ importExcel=async function(inp){
  closeBtn.style.cssText='flex:0 0 44px;background:transparent;color:#fff;margin:0;font-size:22px;padding:6px;border-radius:10px;font-weight:bold';
  closeBtn.onclick=function(){op.stopped=true;op.paused=false;if(typeof wrap!=='undefined'&&wrap)wrap.remove();else bar.remove();};
  bar.appendChild(prog);bar.appendChild(pauseBtn);bar.appendChild(stopBtn);bar.appendChild(closeBtn);
- var wrap=document.createElement('div');wrap.style.cssText='margin:14px 0 6px;animation:opIn .35s ease';
+ var wrap=document.createElement('div');wrap.className='impWrap';wrap.style.cssText='margin:14px 0 6px;animation:opIn .35s ease';
  var line=document.createElement('div');line.style.cssText='height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#8e6cc8,#c9a7ff,#8e6cc8,transparent);box-shadow:0 3px 10px rgba(142,108,200,.8),0 6px 14px rgba(0,0,0,.6);margin:0 4px 14px';
  wrap.appendChild(bar);
  var acts=document.querySelector('.db-actions');
- if(acts&&acts.parentNode)acts.parentNode.insertBefore(wrap,acts.nextSibling);else btn.parentNode.insertBefore(wrap,btn.nextSibling);
+ var __wraps=document.querySelectorAll('.impWrap');var __last=__wraps.length?__wraps[__wraps.length-1]:null;if(__last&&__last!==wrap)__last.parentNode.insertBefore(wrap,__last.nextSibling);else if(acts&&acts.parentNode)acts.parentNode.insertBefore(wrap,acts.nextSibling);else btn.parentNode.insertBefore(wrap,btn.nextSibling);
   var op={paused:false,stopped:false};
-  prog.textContent='تم 0 من '+added.length;
+  prog.textContent=f.name+': تم 0 من '+added.length;
   pauseBtn.onclick=function(){op.paused=!op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
   stopBtn.onclick=function(){op.stopped=true;op.paused=false;};
   var waitPaused=function(){return new Promise(function(res){(function chk(){if(!op.paused||op.stopped)res();else setTimeout(chk,300);})();});};
@@ -1463,13 +1462,13 @@ importExcel=async function(inp){
    await tryAdd(added[k]);
    if(op.stopped)break;
    sheetDB.push(added[k]);
-   prog.textContent='تم '+(k+1)+' من '+added.length;
+   prog.textContent=f.name+': تم '+(k+1)+' من '+added.length;
    var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;
    renderDB(sheetDB);
   }
-  (typeof wrap!=='undefined'&&wrap?wrap.remove():bar.remove());renderDB(sheetDB);render();
-  if(!op.stopped){showOpMsg('تم إنجاز المهمة ✓',500);btn.textContent='تمت الإضافة ✓';setTimeout(function(){btn.textContent='استيراد ملف اكسيل';},1800);}
- }catch(err){btn.textContent='خطأ: '+((err&&err.message)||err);}
+  added.forEach(function(c){if(c.__dupKey)window.__impReserved.delete(c.__dupKey);delete c.__dupKey;});__impDone();(typeof wrap!=='undefined'&&wrap?wrap.remove():bar.remove());renderDB(sheetDB);render();
+  if(!op.stopped){showOpMsg('تم إنجاز المهمة ✓',500);if(!window.__impActive){btn.textContent='تمت الإضافة ✓';setTimeout(function(){if(!window.__impActive)btn.textContent='استيراد ملف اكسيل';},1800);}}else if(!window.__impActive)btn.textContent='استيراد ملف اكسيل';
+ }catch(err){__impDone();btn.textContent='خطأ: '+((err&&err.message)||err);setTimeout(function(){if(!window.__impActive)btn.textContent='استيراد ملف اكسيل';},2500);}
 };
 </script>
 
@@ -1576,5 +1575,13 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 window.addEventListener('online',keep);
 setInterval(keep,15000);
 })();
+</script>
+<script>
+/* multiImportBars: show/hide every import bar with DB page */
+setInterval(function(){
+ var lb=document.getElementById('lockBox'),dv=document.getElementById('dbView');
+ var inDB=lb&&dv&&lb.classList.contains('db-mode')&&lb.style.display!=='none'&&dv.style.display!=='none';
+ document.querySelectorAll('.impFloatBar').forEach(function(bar){bar.style.display=inDB?'flex':'none';});
+},200);
 </script>
 </body></html>
