@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802910827"><meta charset="UTF-8">
+<meta name="app-version" content="1802926827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -607,14 +607,21 @@ var a1=document.getElementById('adminNow');if(a1)a1.textContent=u;var a2=documen
 try{localStorage.setItem('agendaAdmin',u);localStorage.setItem('adminDevice',u);}catch(e){}
 showDB();}
 function showDB(instant){var box=document.getElementById('lockBox'),lv=document.getElementById('loginView'),dv=document.getElementById('dbView');
-lv.classList.remove('view-in');if(!instant)lv.classList.add('view-out');
+lv.classList.remove('view-in');lv.classList.remove('view-out');if(document.activeElement)document.activeElement.blur();
 var go=function(){
 box.classList.add('db-mode');
 box.style.display='block';box.style.background='#000';box.style.padding='8px';box.scrollTop=0;
 lv.style.display='none';lv.classList.remove('view-out');
-dv.style.display='block';dv.classList.remove('view-in');void dv.offsetWidth;if(!instant)dv.classList.add('view-in');
+dv.style.display='block';dv.classList.remove('view-in');
+if(!instant){dv.style.opacity='0';dv.style.transform='translateY(10px)';dv.style.transition='opacity .85s ease,transform .85s cubic-bezier(.22,1,.36,1)';void dv.offsetWidth;requestAnimationFrame(function(){dv.style.opacity='1';dv.style.transform='translateY(0)';setTimeout(function(){dv.style.opacity='';dv.style.transform='';dv.style.transition='';},900);});}
 loadDB();};
-if(instant)go();else setTimeout(go,300);
+if(instant){go();}
+else{
+ box.style.background='#000';if(box.firstElementChild)box.firstElementChild.style.background='transparent';
+ lv.style.transition='opacity .35s ease,transform .35s ease';
+ lv.style.opacity='0';lv.style.transform='translateY(-14px) scale(.985)';
+ setTimeout(function(){lv.style.opacity='';lv.style.transform='';lv.style.transition='';go();if(box.firstElementChild)box.firstElementChild.style.background='';},360);
+}
 return;
 function loadDB(){
 var list=document.getElementById('dbList');
@@ -622,9 +629,9 @@ var done=false,errs=[];
 function showCache(){
  var cached=null;try{cached=JSON.parse(localStorage.getItem('dbCache')||'null');}catch(e){}
  if(cached&&cached.length){splitDB(cached);renderDB(sheetDB);
-  var b=document.createElement('div');b.textContent='مفيش نت، دي آخر بيانات محفوظة';b.style.cssText='text-align:center;color:#fff;font-size:14px;font-weight:bold;padding:8px;margin-bottom:8px';
+  var b=document.createElement('div');b.textContent='مفيش نت، دي آخر بيانات محفوظة';b.style.cssText='text-align:center;color:#fff;font-size:14px;font-weight:bold;padding:12px 8px;margin-bottom:10px;background:linear-gradient(135deg,#3a2d52,#232028);border:2px solid #8e6cc8;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.45)';
   list.insertBefore(b,list.firstChild);return true;}
- list.innerHTML='<div style="text-align:center;color:#ffffff;font-size:15px;font-weight:bold;padding:28px 12px">مفيش نت، شغل النت وحاول تاني</div>';return false;
+ list.innerHTML='<div style="text-align:center;color:#fff;font-size:16px;font-weight:bold;padding:26px 12px;background:linear-gradient(135deg,#3a2d52,#232028);border:2px solid #8e6cc8;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.5),0 2px 8px rgba(142,108,200,.35);max-width:78%;margin:10px auto">📡 مفيش نت، شغل النت وحاول تاني</div>';return false;
 }
 if(!navigator.onLine){showCache();return;}
 list.innerHTML='<div style="text-align:center;color:#ffffff;font-size:15px;font-weight:bold;padding:28px 12px">جاري التحميل...</div>';
@@ -740,8 +747,8 @@ render();
 <label>اسم المستخدم</label><input id="lockUser" style="width:100%;padding:10px;margin:6px 0 12px;border-radius:8px">
 <label>الرقم السري</label><input id="lockPass" type="password" inputmode="numeric" style="width:100%;padding:10px;margin:6px 0 12px;border-radius:8px">
 <div id="lockMsg" style="display:none;color:red;text-align:center;margin-bottom:8px">اسم المستخدم او الرقم السري غلط</div>
-<button type="button" onclick="checkLock()" style="width:100%;background:#000;color:#fff">دخول</button>
-<button type="button" onclick="closeLock()" style="width:100%;margin-top:8px">إلغاء</button>
+<button type="button" onclick="checkLock()" style="width:100%;background:linear-gradient(135deg,#5B2D90,#8e6cc8);color:#fff;border:2px solid #c9a7ff;border-radius:14px;padding:13px;font-size:17px;font-weight:bold;box-shadow:0 8px 20px rgba(91,45,144,.55),0 2px 6px rgba(0,0,0,.4)">دخول</button>
+<button type="button" onclick="closeLock()" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#232028,#3a2d52);color:#fff;border:2px solid #8e6cc8;border-radius:14px;padding:13px;font-size:17px;font-weight:bold;box-shadow:0 8px 20px rgba(0,0,0,.5),0 2px 6px rgba(142,108,200,.35)">إلغاء</button>
 </div>
 <div id="dbView" style="display:none;position:relative;padding-top:4px"><button type="button" onclick="askLogout()" style="position:absolute;left:0;top:0;background:#fff;color:#000;border:2px solid #000;border-radius:12px;width:44px;height:44px;font-size:18px;font-weight:bold;line-height:1;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer">✕</button><div id="logoutBox" onclick="if(event.target===this)cancelLogout()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3600;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:14px;padding:22px;max-width:340px;width:100%;text-align:center;animation:lockSlide .3s ease"><div style="font-size:20px;font-weight:bold;margin-bottom:18px">هل تريد تسجيل الخروج؟</div><div style="display:flex;gap:10px"><button type="button" onclick="confirmLogout()" style="flex:1;background:#c00;color:#fff">نعم</button><button type="button" onclick="cancelLogout()" style="flex:1;background:#000;color:#fff">لا</button></div></div></div>
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button type="button" onclick="toggleAdminMenu2()" style="background:#000;color:#fff;border:2px solid #000;border-radius:10px;padding:6px 14px;font-size:22px;line-height:1">☰ <span id="reqBadge" style="display:none;background:#c00;color:#fff;border-radius:50%;padding:2px 8px;font-size:14px">0</span></button></div><div style="position:relative"><h2 id="dbTitle" style="text-align:center;color:#fff;background:#000;border:2px solid #000;border-radius:10px;padding:10px;margin:0 0 12px">قاعده البيانات</h2></div><div class="db-actions"><button type="button" class="b-import" id="importBtn" onclick="document.getElementById('excelFile').click()" style="width:100%;margin:8px 0;background:#1a7f37;color:#fff">استيراد ملف اكسيل</button>
@@ -1370,7 +1377,7 @@ function deleteExternalFirst(ids,btn,label){
  stopBtn.style.cssText='flex:1;background:#c00;color:#fff;margin:0;font-size:13px;padding:10px 4px;border-radius:999px;font-weight:bold';
  var closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.textContent='×';
  closeBtn.style.cssText='flex:0 0 44px;background:transparent;color:#fff;margin:0;font-size:22px;padding:6px;border-radius:10px;font-weight:bold';
- closeBtn.onclick=function(){op.stopped=true;op.paused=false;if(typeof wrap!=='undefined'&&wrap)wrap.remove();else bar.remove();};
+ closeBtn.onclick=function(){op.stopped=true;op.paused=false;if(typeof wrap!=='undefined'&&wrap){wrap.style.transition='opacity .45s ease,transform .45s ease';wrap.style.opacity='0';wrap.style.transform='translateY(-12px) scale(.98)';setTimeout(function(){wrap.remove();},460);}else bar.remove();};
  bar.appendChild(prog);bar.appendChild(pauseBtn);bar.appendChild(stopBtn);bar.appendChild(closeBtn);
  var wrap=document.createElement('div');wrap.style.cssText='margin:14px 0 6px;animation:opIn .35s ease';
  var line=document.createElement('div');line.style.cssText='height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#8e6cc8,#c9a7ff,#8e6cc8,transparent);box-shadow:0 3px 10px rgba(142,108,200,.8),0 6px 14px rgba(0,0,0,.6);margin:0 4px 14px';
@@ -1380,7 +1387,7 @@ function deleteExternalFirst(ids,btn,label){
  var op={i:0,paused:false,stopped:false};
  prog.textContent='تم 0 من '+ids.length;
  pauseBtn.onclick=function(){op.paused=!op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
- stopBtn.onclick=function(){op.stopped=true;op.paused=false;};
+ stopBtn.onclick=function(){op.stopped=true;op.paused=false;if(typeof wrap!=='undefined'&&wrap){wrap.style.transition='opacity .45s ease,transform .45s ease';wrap.style.opacity='0';wrap.style.transform='translateY(-12px) scale(.98)';setTimeout(function(){wrap.remove();},460);}};
  function waitPaused(){return new Promise(function(res){(function chk(){if(!op.paused||op.stopped)res();else bgTimeout(chk,300);})();});}
  function tryDelete(id){
   return sendExternalFast({action:'delete',id:id}).catch(function(){
@@ -1430,9 +1437,7 @@ importExcel=async function(inp){
     c.port=c.dakhl;c.dakhl=c.terminal;c.terminal=__tm?__tm[1]:'';
    }
    c.mesh=meshFor(c.port,c.portType);
-   var dupKey=(c.landline||'')+'|'+(c.phone||'');
-   if(dupKey!=='|'&&(window.__impReserved.has(dupKey)||sheetDB.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})||added.some(function(x){return ((x.landline||'')+'|'+(x.phone||''))===dupKey;})))continue;
-   if(dupKey!=='|')window.__impReserved.add(dupKey);c.__dupKey=dupKey;added.push(c);
+   added.push(c); /* noDedupeImport: add every row in file */
   }
   if(!added.length){__impDone();btn.textContent='الملف فاضي، مفيش عملاء';setTimeout(function(){btn.textContent='استيراد ملف اكسيل';},2000);return;}
   btn.textContent='استيراد ملف اكسيل';
@@ -1446,7 +1451,7 @@ importExcel=async function(inp){
   stopBtn.style.cssText='flex:1;background:#c00;color:#fff;margin:0;font-size:13px;padding:10px 4px;border-radius:999px;font-weight:bold';
   var closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.textContent='×';
  closeBtn.style.cssText='flex:0 0 44px;background:transparent;color:#fff;margin:0;font-size:22px;padding:6px;border-radius:10px;font-weight:bold';
- closeBtn.onclick=function(){op.stopped=true;op.paused=false;if(typeof wrap!=='undefined'&&wrap)wrap.remove();else bar.remove();};
+ closeBtn.onclick=function(){op.stopped=true;op.paused=false;if(typeof wrap!=='undefined'&&wrap){wrap.style.transition='opacity .45s ease,transform .45s ease';wrap.style.opacity='0';wrap.style.transform='translateY(-12px) scale(.98)';setTimeout(function(){wrap.remove();},460);}else bar.remove();};
  bar.appendChild(prog);bar.appendChild(pauseBtn);bar.appendChild(stopBtn);bar.appendChild(closeBtn);
  var wrap=document.createElement('div');wrap.className='impWrap';wrap.style.cssText='margin:14px 0 6px;animation:opIn .35s ease';
  var line=document.createElement('div');line.style.cssText='height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#8e6cc8,#c9a7ff,#8e6cc8,transparent);box-shadow:0 3px 10px rgba(142,108,200,.8),0 6px 14px rgba(0,0,0,.6);margin:0 4px 14px';
@@ -1456,7 +1461,7 @@ importExcel=async function(inp){
   var op={paused:false,stopped:false};
   prog.textContent='تم 0 من '+added.length;
   pauseBtn.onclick=function(){op.paused=!op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
-  stopBtn.onclick=function(){op.stopped=true;op.paused=false;};
+  stopBtn.onclick=function(){op.stopped=true;op.paused=false;if(typeof wrap!=='undefined'&&wrap){wrap.style.transition='opacity .45s ease,transform .45s ease';wrap.style.opacity='0';wrap.style.transform='translateY(-12px) scale(.98)';setTimeout(function(){wrap.remove();},460);}};
   var waitPaused=function(){return new Promise(function(res){(function chk(){if(!op.paused||op.stopped)res();else bgTimeout(chk,300);})();});};
   var tryAdd=function(c){
    return sendExternalFast({client:c}).catch(function(){
@@ -1873,6 +1878,107 @@ window.goHomeAdmin=function(){
  var dv=document.getElementById('dbView');if(dv)dv.classList.remove('shifted');
  if(typeof closeLock==='function')closeLock();
  window.scrollTo({top:0,behavior:'smooth'});
+};
+</script>
+<style>/* loginBtnNoGray */ #loginView button{-webkit-tap-highlight-color:transparent!important;tap-highlight-color:transparent!important;outline:none!important} #loginView button:active{filter:none!important;transform:scale(.98)} #loginView button:focus{outline:none!important;box-shadow:0 8px 20px rgba(91,45,144,.55),0 2px 6px rgba(0,0,0,.4)!important}</style>
+<style>/* dbBgSoft */ #lockBox.db-mode{background:linear-gradient(180deg,#2e2742 0%,#211c2e 45%,#17141f 100%)!important} body.db-open{background:#211c2e!important}</style>
+<style>/* dbHeaderBtnsSoft */
+#dbView button[onclick="askLogout()"],#dbView button[onclick="toggleAdminMenu2()"]{
+ background:linear-gradient(135deg,#3a2d52,#5B2D90)!important;color:#fff!important;
+ border:2px solid #c9a7ff!important;border-radius:14px!important;
+ box-shadow:0 8px 20px rgba(91,45,144,.55),0 2px 6px rgba(0,0,0,.45)!important;
+ -webkit-tap-highlight-color:transparent!important}
+#dbView button[onclick="askLogout()"]:active,#dbView button[onclick="toggleAdminMenu2()"]:active{transform:scale(.94)}
+</style>
+<style>/* dbTitleBtnsSoft */
+#dbTitle{background:linear-gradient(135deg,rgba(91,45,144,.55),rgba(35,32,40,.75))!important;border:2px solid #8e6cc8!important;border-radius:16px!important;box-shadow:0 10px 24px rgba(0,0,0,.45),0 2px 8px rgba(142,108,200,.35)!important;padding:14px 10px!important}
+.db-actions button{box-shadow:0 6px 16px rgba(0,0,0,.35)!important}
+.db-actions .b-import{background:rgba(26,127,55,.22)!important;border:2px solid rgba(74,222,128,.65)!important;color:#d8ffe2!important}
+.db-actions .b-backup{background:rgba(124,58,237,.22)!important;border:2px solid rgba(201,167,255,.65)!important;color:#f0e6ff!important}
+.db-actions .b-delall{background:rgba(204,0,0,.20)!important;border:2px solid rgba(248,113,113,.65)!important;color:#ffe1e1!important}
+.db-actions .b-deldb{background:rgba(255,255,255,.08)!important;border:2px solid rgba(255,255,255,.35)!important;color:#fff!important}
+</style>
+<style>/* drawerSoft */
+#adminDrawer{background:rgba(38,30,58,.82)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border-left:2px solid rgba(201,167,255,.5)!important;border-radius:22px 0 0 22px!important;
+ box-shadow:-12px 0 32px rgba(0,0,0,.55)!important;padding:22px 14px!important;gap:10px!important;color:#fff!important}
+#adminDrawer .admin-menu-item{background:rgba(255,255,255,.07)!important;color:#fff!important;
+ border:1.5px solid rgba(201,167,255,.35)!important;border-radius:14px!important;
+ padding:15px 14px!important;font-size:16px!important;box-shadow:0 6px 16px rgba(0,0,0,.30)!important;
+ transition:transform .18s ease,background .18s ease!important}
+#adminDrawer .admin-menu-item:active{background:rgba(124,58,237,.30)!important;transform:scale(.97)}
+#adminDrawer .req-count{background:rgba(204,0,0,.85)!important;color:#fff!important;border-radius:999px!important;
+ min-width:26px;text-align:center;padding:2px 8px!important;font-size:14px!important;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+#drawerActive{background:rgba(26,127,55,.16)!important;border:1.5px solid rgba(74,222,128,.45)!important;
+ border-radius:14px!important;padding:13px 14px!important;color:#eaffef!important;font-size:16px!important;line-height:1.7}
+#adminDrawer .admin-menu-item[onclick="logoutFromDrawer()"]{background:rgba(204,0,0,.16)!important;
+ border-color:rgba(248,113,113,.55)!important;color:#ffd7d7!important;margin-top:auto!important}
+#drawerOverlay{background:rgba(0,0,0,.45)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+</style>
+<style>/* subPagesSoft */
+body:has(#approvalsView:not([style*="none"])) #dbView button[onclick="askLogout()"],
+body:has(#delApprovalsView:not([style*="none"])) #dbView button[onclick="askLogout()"],
+body:has(#recentView:not([style*="none"])) #dbView button[onclick="askLogout()"]{display:none!important}
+#approvalsView,#delApprovalsView,#recentView{background:linear-gradient(180deg,#2e2742 0%,#211c2e 45%,#17141f 100%)!important;padding:14px 12px!important}
+#approvalsView>h2,#delApprovalsView>h2,#recentView>h2{background:linear-gradient(135deg,rgba(91,45,144,.55),rgba(35,32,40,.75))!important;
+ border:2px solid #8e6cc8!important;border-radius:16px!important;color:#fff!important;
+ box-shadow:0 10px 24px rgba(0,0,0,.45),0 2px 8px rgba(142,108,200,.35)!important;padding:14px 10px!important;margin:0 0 14px!important}
+#approvalsView>button,#delApprovalsView>button,#recentView>button{background:rgba(124,58,237,.22)!important;color:#f0e6ff!important;
+ border:2px solid rgba(201,167,255,.65)!important;border-radius:14px!important;padding:14px!important;font-size:17px!important;font-weight:bold!important;
+ box-shadow:0 6px 16px rgba(0,0,0,.35)!important;margin-top:14px!important}
+#approvalsList>div,#delApprovalsList>div,#recentList>div{background:rgba(255,255,255,.06)!important;color:#fff!important;
+ border:1.5px solid rgba(201,167,255,.35)!important;border-radius:16px!important;
+ box-shadow:0 8px 20px rgba(0,0,0,.40)!important;margin-bottom:12px!important}
+</style>
+<style>/* logoutEmptyDrawerSoft */
+#logoutBox{background:rgba(10,8,16,.62)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#logoutBox>div{background:linear-gradient(160deg,rgba(58,45,82,.96),rgba(35,32,40,.97))!important;color:#fff!important;
+ border:2px solid #8e6cc8!important;border-radius:20px!important;padding:26px 20px!important;
+ box-shadow:0 18px 40px rgba(0,0,0,.6),0 2px 10px rgba(142,108,200,.4)!important}
+#logoutBox button{border-radius:14px!important;padding:14px!important;font-size:17px!important;font-weight:bold!important;
+ box-shadow:0 6px 16px rgba(0,0,0,.4)!important}
+#logoutBox button[onclick="confirmLogout()"]{background:rgba(204,0,0,.28)!important;border:2px solid rgba(248,113,113,.7)!important;color:#ffe1e1!important}
+#logoutBox button[onclick="cancelLogout()"]{background:rgba(124,58,237,.25)!important;border:2px solid rgba(201,167,255,.65)!important;color:#f0e6ff!important}
+#dbList>div:only-child{background:linear-gradient(135deg,rgba(91,45,144,.35),rgba(35,32,40,.7))!important;color:#fff!important;
+ border:2px solid rgba(201,167,255,.5)!important;border-radius:16px!important;
+ box-shadow:0 10px 24px rgba(0,0,0,.45)!important;max-width:82%!important;margin:8px auto!important;padding:24px 12px!important}
+#drawerActive{margin-top:auto!important}
+#adminDrawer .admin-menu-item[onclick="logoutFromDrawer()"]{margin-top:0!important;text-align:right!important}
+#adminDrawer .admin-menu-item[onclick="goHomeAdmin()"],#adminDrawer .admin-menu-item[onclick="logoutFromDrawer()"]{min-height:56px!important}
+#drawerActive{min-height:56px!important;display:flex!important;align-items:center!important;gap:6px}
+</style>
+<script>/* backupExternalFresh */
+window.makeBackupExcel=function(){
+ var btn=document.querySelector('button[onclick="makeBackupExcel()"]');
+ var old=btn?btn.textContent:'';
+ function setT(t){if(btn)btn.textContent=t;}
+ function done(t){setT(t);setTimeout(function(){setT(old||'نسخة احتياطية اكسيل');},2500);}
+ setT('جاري جلب النسخة...');
+ function build(){
+  var rows=[['اسم العميل','العنوان','الرقم الارضي','رقم التليفون','كابينه','بوكس','ترمينال','دخل','بورت','ملاحظات','تاريخ الحفظ']];
+  (sheetDB||[]).forEach(function(c){rows.push([c.name||'',c.address||'',c.landline||'',c.phone||'',c.cabinet||'',c.box||'',c.terminal||'',c.dakhl||'',c.port||'',c.notes||'',c.date||'']);});
+  var d=new Date(),pad=function(n){return (n<10?'0':'')+n;};
+  var fname='نسخة-قاعدة-البيانات-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+   document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href);},800);
+   try{localStorage.setItem('lastBackup',new Date().toDateString());}catch(e){}
+   done('اتحفظت ✓ '+(rows.length-1)+' عميل');}
+  function csv(){var t=rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+   save(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}),fname+'.csv');}
+  function xlsx(){try{var ws=XLSX.utils.aoa_to_sheet(rows);var wb=XLSX.utils.book_new();
+   XLSX.utils.book_append_sheet(wb,ws,'قاعدة البيانات');
+   var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+   save(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname+'.xlsx');
+  }catch(e){csv();}}
+  if(window.XLSX){xlsx();return;}
+  var sc=document.createElement('script');
+  sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  sc.onload=xlsx;sc.onerror=csv;document.head.appendChild(sc);
+ }
+ if(typeof fetchDB==='function'&&navigator.onLine){
+  fetchDB(function(ok){ if(ok){build();} else if(sheetDB&&sheetDB.length){build();} else done('مفيش نت'); });
+ }else if(sheetDB&&sheetDB.length){build();}
+ else done('مفيش نت');
 };
 </script>
 </body></html>
