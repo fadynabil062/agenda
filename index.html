@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802938827"><meta charset="UTF-8">
+<meta name="app-version" content="1802939827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1980,5 +1980,45 @@ window.makeBackupExcel=function(){
  }else if(sheetDB&&sheetDB.length){build();}
  else done('مفيش نت');
 };
+</script>
+<style>/* noPullRefresh2 */
+html{height:100%!important}
+body{min-height:calc(100% + 2px)!important}
+</style>
+<script>/* noPullRefresh2 */
+(function(){
+ function guard(){
+  if((window.scrollY||0)<1)window.scrollTo(0,1);
+  var b=document.getElementById('lockBox');
+  if(b&&b.style.display!=='none'&&b.scrollTop<1)b.scrollTop=1;
+ }
+ window.addEventListener('load',guard);
+ document.addEventListener('DOMContentLoaded',guard);
+ window.addEventListener('scroll',function(){if((window.scrollY||0)<1)window.scrollTo(0,1);},{passive:true});
+ document.addEventListener('touchend',function(){setTimeout(guard,50);},{passive:true});
+ setInterval(guard,800);
+ var startY=0;
+ document.addEventListener('touchstart',function(e){
+  if(e.touches&&e.touches[0])startY=e.touches[0].clientY;
+ },{passive:true,capture:true});
+ document.addEventListener('touchmove',function(e){
+  if(!e.touches||!e.touches[0])return;
+  if(e.touches[0].clientY-startY<=0)return;
+  var top=window.scrollY||document.documentElement.scrollTop||0;
+  var b=document.getElementById('lockBox');
+  var inDB=b&&b.style.display!=='none'&&b.contains(e.target);
+  if(inDB&&b.scrollTop>1)return;
+  if(!inDB&&top>1)return;
+  if(e.cancelable)e.preventDefault();
+ },{passive:false,capture:true});
+})();
+</script>
+<script>/* updateMark */
+(function(){
+ var d=document.createElement('div');
+ d.textContent='وصل التحديث ✓';
+ d.style.cssText='position:fixed;top:8px;left:8px;z-index:999999;background:rgba(20,60,35,.92);color:#b7ffc9;border:1.5px solid #3ddc84;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:none';
+ document.body.appendChild(d);
+})();
 </script>
 </body></html>
