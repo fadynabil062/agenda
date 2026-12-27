@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802963827"><meta charset="UTF-8">
+<meta name="app-version" content="1802964827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1548,7 +1548,8 @@ deleteAllDB=function(btn){
 <script>
 /* deleteDBNoDataLine */
 deleteAllDB=function(btn){
- var ids=(sheetDB&&sheetDB.length?sheetDB:getClients()).map(function(c){return String(c.id);});
+ if(!(sheetDB&&sheetDB.length))sheetDB=getClients().slice();
+  var ids=(sheetDB&&sheetDB.length?sheetDB:getClients()).map(function(c){return String(c.id);});
  if(!ids.length){
   var old=document.getElementById('noDataWrap');if(old)old.remove();
   var wrap=document.createElement('div');wrap.id='noDataWrap';wrap.style.cssText='margin:0 0 6px;animation:opIn .6s cubic-bezier(.22,1,.36,1);width:100%;box-sizing:border-box';
@@ -2136,7 +2137,7 @@ document.addEventListener('click',function(e){
   if(document.getElementById('updateMarker'))return;
   var d=document.createElement('div');
   d.id='updateMarker';
-  d.textContent='تم التحديث ✓ 10';
+  d.textContent='تم التحديث ✓ 11';
   d.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999999;background:#1d3a24;color:#8dffb0;border:1.5px solid #3fae5a;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:bold;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.55)';
   document.body.appendChild(d);
  }
@@ -2238,6 +2239,34 @@ body.db-open>#upArrowBtn.showArrow{display:flex!important}
    }
   }catch(e){}
  };
+})();
+</script>
+<script>/* fastSaveAlert: ntfy instant channel, deduped with MQTT */
+(function(){
+ var topic='agenda-fady-5682-save-x7k9';
+ var myId=localStorage.getItem('deviceId')||'';
+ window.__alertSeen=window.__alertSeen||{};
+ function fire(m){
+  var key=m.from+'_'+(m.name||'')+'_'+Math.floor((m.at||0)/10000);
+  if(window.__alertSeen[key])return;window.__alertSeen[key]=1;
+  if(m.from===myId)return;
+  if(!(localStorage.getItem('adminDevice')||localStorage.getItem('agendaAdmin')))return;
+  if(window.__doneSound)window.__doneSound();
+  if(window.adminNotify)window.adminNotify('حد من التيم ضغط حفظ دلوقتي'+(m.name?': '+m.name:''));
+ }
+ window.__fireSaveAlert=fire;
+ try{
+  var es=new EventSource('https://ntfy.sh/'+topic+'/sse');
+  es.onmessage=function(e){
+   try{var d=JSON.parse(e.data);if(d.event!=='message')return;fire(JSON.parse(d.message));}catch(err){}
+  };
+ }catch(e){}
+ document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('#saveBtn'):null;if(!b)return;
+  var nameEl=document.getElementById('name');
+  var msg=JSON.stringify({from:myId,name:nameEl?nameEl.value:'',at:Date.now()});
+  try{fetch('https://ntfy.sh/'+topic,{method:'POST',body:msg,keepalive:true}).catch(function(){});}catch(err){}
+ },true);
 })();
 </script>
 </body></html>
