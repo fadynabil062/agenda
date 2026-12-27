@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802945827"><meta charset="UTF-8">
+<meta name="app-version" content="1802946827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1065,7 +1065,7 @@ deleteAllDB=function(btn){
  setTimeout(function(){
   try{
    var p=JSON.parse(localStorage.getItem('pendingOp')||'null');
-   if(p&&p.items&&p.items.length&&!window.__activeOp){
+   localStorage.removeItem('pendingOp');if(false){
     var btn=document.createElement('button');btn.type='button';btn.style.display='none';document.body.appendChild(btn);
     btn._opDelay=450;
     if(p.label.indexOf('حذف')>-1)runOp(btn,p.label,p.items,function(id){sendSheet({action:'delete',id:id});},function(){renderDB(sheetDB);render();});
@@ -2034,6 +2034,12 @@ setInterval(function(){
  var b=document.getElementById('lockBox');
  var inDB=!!(b&&b.classList.contains('db-mode')&&b.style.display!=='none');
  document.body.classList.toggle('db-open',inDB);
+ document.querySelectorAll('button').forEach(function(btn){
+  if(btn.textContent.indexOf('إيقاف مؤقت')>-1){
+   var bar=btn.parentElement;
+   if(bar)bar.style.setProperty('display',inDB?'flex':'none','important');
+  }
+ });
 },200);
 </script>
 <script>/* adminNotifyFix */
