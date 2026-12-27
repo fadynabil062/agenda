@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802953827"><meta charset="UTF-8">
+<meta name="app-version" content="1802954827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -2124,6 +2124,20 @@ document.addEventListener('click',function(e){
  if(orig)window.__doneSound=function(){
   var now=Date.now();if(now-last<4000)return;last=now;orig();
  };
+})();
+</script>
+<script>/* updateMarker */
+(function(){
+ function show(){
+  if(document.getElementById('updateMarker'))return;
+  var d=document.createElement('div');
+  d.id='updateMarker';
+  d.textContent='تم التحديث ✓';
+  d.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999999;background:#1d3a24;color:#8dffb0;border:1.5px solid #3fae5a;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:bold;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.55)';
+  document.body.appendChild(d);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);
+ else show();
 })();
 </script>
 </body></html>
