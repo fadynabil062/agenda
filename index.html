@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802956827"><meta charset="UTF-8">
+<meta name="app-version" content="1802957827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1412,7 +1412,7 @@ function deleteExternalFirst(ids,btn,label){
     setClients(getClients().filter(function(c){return String(c.id)!==String(id);}));
     op.i++;try{if(nextD<ids.length)localStorage.setItem('pendingOp',JSON.stringify({label:'حذف',items:ids.slice(nextD)}));else localStorage.removeItem('pendingOp');}catch(e){}prog.textContent='تم '+op.i+' من '+ids.length;
     var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;
-    if(op.i%20===0||op.i===ids.length){renderDB(sheetDB);render();}
+    if(window.__renderDBSoon)window.__renderDBSoon();else renderDB(sheetDB);
    }
   }
   var workers=[];for(var w=0;w<Math.min(10,ids.length);w++)workers.push(workerDel());
@@ -1493,7 +1493,7 @@ importExcel=async function(inp){
     try{if(nextI<added.length)localStorage.setItem('pendingOp',JSON.stringify({label:'استيراد',items:added.slice(nextI)}));else localStorage.removeItem('pendingOp');}catch(e){}
     prog.textContent='تم '+doneI+' من '+added.length;
     var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;
-    if(doneI%20===0||doneI===added.length)renderDB(sheetDB);
+    if(window.__renderDBSoon)window.__renderDBSoon();else renderDB(sheetDB);
    }
   }
   var workers=[];for(var w=0;w<Math.min(10,added.length);w++)workers.push(workerAdd());
@@ -2134,7 +2134,7 @@ document.addEventListener('click',function(e){
   if(document.getElementById('updateMarker'))return;
   var d=document.createElement('div');
   d.id='updateMarker';
-  d.textContent='تم التحديث ✓ 3';
+  d.textContent='تم التحديث ✓ 4';
   d.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999999;background:#1d3a24;color:#8dffb0;border:1.5px solid #3fae5a;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:bold;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.55)';
   document.body.appendChild(d);
  }
@@ -2146,4 +2146,13 @@ document.addEventListener('click',function(e){
 #scrollTopBtn{display:none!important}
 body.db-open>#upArrowBtn.showArrow{display:flex!important}
 </style>
+<script>/* instantCard: show/remove card as soon as external confirms */
+(function(){
+ var scheduled=false;
+ window.__renderDBSoon=function(){
+  if(scheduled)return;scheduled=true;
+  requestAnimationFrame(function(){scheduled=false;try{renderDB(sheetDB);}catch(e){}});
+ };
+})();
+</script>
 </body></html>
