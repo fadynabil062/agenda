@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802957827"><meta charset="UTF-8">
+<meta name="app-version" content="1802958827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1395,7 +1395,7 @@ function deleteExternalFirst(ids,btn,label){
  function tryDelete(id){
   return sendExternalFast({action:'delete',id:id}).catch(function(){
    if(op.stopped)return;
-   return new Promise(function(res){setTimeout(res,1500);}).then(function(){return waitPaused();}).then(function(){if(!op.stopped)return tryDelete(id);});
+   return new Promise(function(res){setTimeout(res,500);}).then(function(){return waitPaused();}).then(function(){if(!op.stopped)return tryDelete(id);});
   });
  }
  (async function(){
@@ -1410,12 +1410,12 @@ function deleteExternalFirst(ids,btn,label){
     if(op.stopped)return;
     sheetDB=sheetDB.filter(function(c){return String(c.id)!==String(id);});
     setClients(getClients().filter(function(c){return String(c.id)!==String(id);}));
-    op.i++;try{if(nextD<ids.length)localStorage.setItem('pendingOp',JSON.stringify({label:'حذف',items:ids.slice(nextD)}));else localStorage.removeItem('pendingOp');}catch(e){}prog.textContent='تم '+op.i+' من '+ids.length;
+    op.i++;try{if(op.i%25===0){if(nextD<ids.length)localStorage.setItem('pendingOp',JSON.stringify({label:'حذف',items:ids.slice(nextD)}));else localStorage.removeItem('pendingOp');}}catch(e){}prog.textContent='تم '+op.i+' من '+ids.length;
     var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;
     if(window.__renderDBSoon)window.__renderDBSoon();else renderDB(sheetDB);
    }
   }
-  var workers=[];for(var w=0;w<Math.min(10,ids.length);w++)workers.push(workerDel());
+  var workers=[];for(var w=0;w<Math.min(24,ids.length);w++)workers.push(workerDel());
   await Promise.all(workers);
   (typeof wrap!=='undefined'&&wrap?wrap.remove():bar.remove());if(!op.stopped){showOpMsg('تم إنجاز المهمة ✓',500);if(window.__doneSound)window.__doneSound();}btn.textContent=label;hideSelBars();renderDB(sheetDB);render();
  })();
@@ -1476,7 +1476,7 @@ importExcel=async function(inp){
   var tryAdd=function(c){
    return sendExternalFast({client:c}).catch(function(){
     if(op.stopped)return;
-    return new Promise(function(res){setTimeout(res,1500);}).then(waitPaused).then(function(){if(!op.stopped)return tryAdd(c);});
+    return new Promise(function(res){setTimeout(res,500);}).then(waitPaused).then(function(){if(!op.stopped)return tryAdd(c);});
    });
   };
   var nextI=0,doneI=0;
@@ -1490,13 +1490,13 @@ importExcel=async function(inp){
     if(op.stopped)return;
     sheetDB.push(c);
     doneI++;
-    try{if(nextI<added.length)localStorage.setItem('pendingOp',JSON.stringify({label:'استيراد',items:added.slice(nextI)}));else localStorage.removeItem('pendingOp');}catch(e){}
+    try{if(doneI%25===0){if(nextI<added.length)localStorage.setItem('pendingOp',JSON.stringify({label:'استيراد',items:added.slice(nextI)}));else localStorage.removeItem('pendingOp');}}catch(e){}
     prog.textContent='تم '+doneI+' من '+added.length;
     var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: '+sheetDB.length;
     if(window.__renderDBSoon)window.__renderDBSoon();else renderDB(sheetDB);
    }
   }
-  var workers=[];for(var w=0;w<Math.min(10,added.length);w++)workers.push(workerAdd());
+  var workers=[];for(var w=0;w<Math.min(24,added.length);w++)workers.push(workerAdd());
   await Promise.all(workers);
   added.forEach(function(c){if(c.__dupKey)window.__impReserved.delete(c.__dupKey);delete c.__dupKey;});__impDone();(typeof wrap!=='undefined'&&wrap?wrap.remove():bar.remove());renderDB(sheetDB);render();
   if(!op.stopped){showOpMsg('تم إنجاز المهمة ✓',500);if(window.__doneSound)window.__doneSound();if(!window.__impActive){btn.textContent='تمت الإضافة ✓';setTimeout(function(){if(!window.__impActive)btn.textContent='استيراد ملف اكسيل';},1800);}}else if(!window.__impActive)btn.textContent='استيراد ملف اكسيل';
@@ -2134,7 +2134,7 @@ document.addEventListener('click',function(e){
   if(document.getElementById('updateMarker'))return;
   var d=document.createElement('div');
   d.id='updateMarker';
-  d.textContent='تم التحديث ✓ 4';
+  d.textContent='تم التحديث ✓ 5';
   d.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999999;background:#1d3a24;color:#8dffb0;border:1.5px solid #3fae5a;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:bold;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.55)';
   document.body.appendChild(d);
  }
@@ -2151,7 +2151,7 @@ body.db-open>#upArrowBtn.showArrow{display:flex!important}
  var scheduled=false;
  window.__renderDBSoon=function(){
   if(scheduled)return;scheduled=true;
-  requestAnimationFrame(function(){scheduled=false;try{renderDB(sheetDB);}catch(e){}});
+  setTimeout(function(){scheduled=false;try{renderDB(sheetDB);}catch(e){}},250);
  };
 })();
 </script>
