@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802935827"><meta charset="UTF-8">
+<meta name="app-version" content="1802936827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -629,9 +629,9 @@ var done=false,errs=[];
 function showCache(){
  var cached=null;try{cached=JSON.parse(localStorage.getItem('dbCache')||'null');}catch(e){}
  if(cached&&cached.length){splitDB(cached);renderDB(sheetDB);
-  var b=document.createElement('div');b.textContent='مفيش نت، دي آخر بيانات محفوظة';b.style.cssText='text-align:center;color:#fff;font-size:14px;font-weight:bold;padding:12px 8px;margin-bottom:10px;background:linear-gradient(135deg,#3a2d52,#232028);border:2px solid #8e6cc8;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.45)';
+  var b=document.createElement('div');b.textContent='مفيش نت، دي آخر بيانات محفوظة';b.style.cssText='text-align:center;color:#fff;font-size:14px;font-weight:bold;padding:8px;margin-bottom:8px';
   list.insertBefore(b,list.firstChild);return true;}
- list.innerHTML='<div style="text-align:center;color:#fff;font-size:16px;font-weight:bold;padding:26px 12px;background:linear-gradient(135deg,#3a2d52,#232028);border:2px solid #8e6cc8;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.5),0 2px 8px rgba(142,108,200,.35);max-width:78%;margin:10px auto">📡 مفيش نت، شغل النت وحاول تاني</div>';return false;
+ list.innerHTML='<div style="text-align:center;color:#ffffff;font-size:15px;font-weight:bold;padding:28px 12px">مفيش نت، شغل النت وحاول تاني</div>';return false;
 }
 if(!navigator.onLine){showCache();return;}
 list.innerHTML='<div style="text-align:center;color:#ffffff;font-size:15px;font-weight:bold;padding:28px 12px">جاري التحميل...</div>';
@@ -1881,104 +1881,4 @@ window.goHomeAdmin=function(){
 };
 </script>
 <style>/* loginBtnNoGray */ #loginView button{-webkit-tap-highlight-color:transparent!important;tap-highlight-color:transparent!important;outline:none!important} #loginView button:active{filter:none!important;transform:scale(.98)} #loginView button:focus{outline:none!important;box-shadow:0 8px 20px rgba(91,45,144,.55),0 2px 6px rgba(0,0,0,.4)!important}</style>
-<style>/* dbBgSoft */ #lockBox.db-mode{background:linear-gradient(180deg,#2e2742 0%,#211c2e 45%,#17141f 100%)!important} body.db-open{background:#211c2e!important}</style>
-<style>/* dbHeaderBtnsSoft */
-#dbView button[onclick="askLogout()"],#dbView button[onclick="toggleAdminMenu2()"]{
- background:linear-gradient(135deg,#3a2d52,#5B2D90)!important;color:#fff!important;
- border:2px solid #c9a7ff!important;border-radius:14px!important;
- box-shadow:0 8px 20px rgba(91,45,144,.55),0 2px 6px rgba(0,0,0,.45)!important;
- -webkit-tap-highlight-color:transparent!important}
-#dbView button[onclick="askLogout()"]:active,#dbView button[onclick="toggleAdminMenu2()"]:active{transform:scale(.94)}
-</style>
-<style>/* dbTitleBtnsSoft */
-#dbTitle{background:linear-gradient(135deg,rgba(91,45,144,.55),rgba(35,32,40,.75))!important;border:2px solid #8e6cc8!important;border-radius:16px!important;box-shadow:0 10px 24px rgba(0,0,0,.45),0 2px 8px rgba(142,108,200,.35)!important;padding:14px 10px!important}
-.db-actions button{box-shadow:0 6px 16px rgba(0,0,0,.35)!important}
-.db-actions .b-import{background:rgba(26,127,55,.22)!important;border:2px solid rgba(74,222,128,.65)!important;color:#d8ffe2!important}
-.db-actions .b-backup{background:rgba(124,58,237,.22)!important;border:2px solid rgba(201,167,255,.65)!important;color:#f0e6ff!important}
-.db-actions .b-delall{background:rgba(204,0,0,.20)!important;border:2px solid rgba(248,113,113,.65)!important;color:#ffe1e1!important}
-.db-actions .b-deldb{background:rgba(255,255,255,.08)!important;border:2px solid rgba(255,255,255,.35)!important;color:#fff!important}
-</style>
-<style>/* drawerSoft */
-#adminDrawer{background:rgba(38,30,58,.82)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
- border-left:2px solid rgba(201,167,255,.5)!important;border-radius:22px 0 0 22px!important;
- box-shadow:-12px 0 32px rgba(0,0,0,.55)!important;padding:22px 14px!important;gap:10px!important;color:#fff!important}
-#adminDrawer .admin-menu-item{background:rgba(255,255,255,.07)!important;color:#fff!important;
- border:1.5px solid rgba(201,167,255,.35)!important;border-radius:14px!important;
- padding:15px 14px!important;font-size:16px!important;box-shadow:0 6px 16px rgba(0,0,0,.30)!important;
- transition:transform .18s ease,background .18s ease!important}
-#adminDrawer .admin-menu-item:active{background:rgba(124,58,237,.30)!important;transform:scale(.97)}
-#adminDrawer .req-count{background:rgba(204,0,0,.85)!important;color:#fff!important;border-radius:999px!important;
- min-width:26px;text-align:center;padding:2px 8px!important;font-size:14px!important;box-shadow:0 4px 10px rgba(0,0,0,.4)}
-#drawerActive{background:rgba(26,127,55,.16)!important;border:1.5px solid rgba(74,222,128,.45)!important;
- border-radius:14px!important;padding:13px 14px!important;color:#eaffef!important;font-size:16px!important;line-height:1.7}
-#adminDrawer .admin-menu-item[onclick="logoutFromDrawer()"]{background:rgba(204,0,0,.16)!important;
- border-color:rgba(248,113,113,.55)!important;color:#ffd7d7!important;margin-top:auto!important}
-#drawerOverlay{background:rgba(0,0,0,.45)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-</style>
-<style>/* subPagesSoft */
-body:has(#approvalsView:not([style*="none"])) #dbView button[onclick="askLogout()"],
-body:has(#delApprovalsView:not([style*="none"])) #dbView button[onclick="askLogout()"],
-body:has(#recentView:not([style*="none"])) #dbView button[onclick="askLogout()"]{display:none!important}
-#approvalsView,#delApprovalsView,#recentView{background:linear-gradient(180deg,#2e2742 0%,#211c2e 45%,#17141f 100%)!important;padding:14px 12px!important}
-#approvalsView>h2,#delApprovalsView>h2,#recentView>h2{background:linear-gradient(135deg,rgba(91,45,144,.55),rgba(35,32,40,.75))!important;
- border:2px solid #8e6cc8!important;border-radius:16px!important;color:#fff!important;
- box-shadow:0 10px 24px rgba(0,0,0,.45),0 2px 8px rgba(142,108,200,.35)!important;padding:14px 10px!important;margin:0 0 14px!important}
-#approvalsView>button,#delApprovalsView>button,#recentView>button{background:rgba(124,58,237,.22)!important;color:#f0e6ff!important;
- border:2px solid rgba(201,167,255,.65)!important;border-radius:14px!important;padding:14px!important;font-size:17px!important;font-weight:bold!important;
- box-shadow:0 6px 16px rgba(0,0,0,.35)!important;margin-top:14px!important}
-#approvalsList>div,#delApprovalsList>div,#recentList>div{background:rgba(255,255,255,.06)!important;color:#fff!important;
- border:1.5px solid rgba(201,167,255,.35)!important;border-radius:16px!important;
- box-shadow:0 8px 20px rgba(0,0,0,.40)!important;margin-bottom:12px!important}
-</style>
-<style>/* logoutEmptyDrawerSoft */
-#logoutBox{background:rgba(10,8,16,.62)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-#logoutBox>div{background:linear-gradient(160deg,rgba(58,45,82,.96),rgba(35,32,40,.97))!important;color:#fff!important;
- border:2px solid #8e6cc8!important;border-radius:20px!important;padding:26px 20px!important;
- box-shadow:0 18px 40px rgba(0,0,0,.6),0 2px 10px rgba(142,108,200,.4)!important}
-#logoutBox button{border-radius:14px!important;padding:14px!important;font-size:17px!important;font-weight:bold!important;
- box-shadow:0 6px 16px rgba(0,0,0,.4)!important}
-#logoutBox button[onclick="confirmLogout()"]{background:rgba(204,0,0,.28)!important;border:2px solid rgba(248,113,113,.7)!important;color:#ffe1e1!important}
-#logoutBox button[onclick="cancelLogout()"]{background:rgba(124,58,237,.25)!important;border:2px solid rgba(201,167,255,.65)!important;color:#f0e6ff!important}
-#dbList>div:only-child{background:linear-gradient(135deg,rgba(91,45,144,.35),rgba(35,32,40,.7))!important;color:#fff!important;
- border:2px solid rgba(201,167,255,.5)!important;border-radius:16px!important;
- box-shadow:0 10px 24px rgba(0,0,0,.45)!important;max-width:82%!important;margin:8px auto!important;padding:24px 12px!important}
-#drawerActive{margin-top:auto!important}
-#adminDrawer .admin-menu-item[onclick="logoutFromDrawer()"]{margin-top:0!important;text-align:right!important}
-#adminDrawer .admin-menu-item[onclick="goHomeAdmin()"],#adminDrawer .admin-menu-item[onclick="logoutFromDrawer()"]{min-height:56px!important}
-#drawerActive{min-height:56px!important;display:flex!important;align-items:center!important;gap:6px}
-</style>
-<script>/* backupExternalFresh */
-window.makeBackupExcel=function(){
- var btn=document.querySelector('button[onclick="makeBackupExcel()"]');
- var old=btn?btn.textContent:'';
- function setT(t){if(btn)btn.textContent=t;}
- function done(t){setT(t);setTimeout(function(){setT(old||'نسخة احتياطية اكسيل');},2500);}
- setT('جاري جلب النسخة...');
- function build(){
-  var rows=[['اسم العميل','العنوان','الرقم الارضي','رقم التليفون','كابينه','بوكس','ترمينال','دخل','بورت','ملاحظات','تاريخ الحفظ']];
-  (sheetDB||[]).forEach(function(c){rows.push([c.name||'',c.address||'',c.landline||'',c.phone||'',c.cabinet||'',c.box||'',c.terminal||'',c.dakhl||'',c.port||'',c.notes||'',c.date||'']);});
-  var d=new Date(),pad=function(n){return (n<10?'0':'')+n;};
-  var fname='نسخة-قاعدة-البيانات-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-  function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
-   document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href);},800);
-   try{localStorage.setItem('lastBackup',new Date().toDateString());}catch(e){}
-   done('اتحفظت ✓ '+(rows.length-1)+' عميل');}
-  function csv(){var t=rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
-   save(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}),fname+'.csv');}
-  function xlsx(){try{var ws=XLSX.utils.aoa_to_sheet(rows);var wb=XLSX.utils.book_new();
-   XLSX.utils.book_append_sheet(wb,ws,'قاعدة البيانات');
-   var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
-   save(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname+'.xlsx');
-  }catch(e){csv();}}
-  if(window.XLSX){xlsx();return;}
-  var sc=document.createElement('script');
-  sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-  sc.onload=xlsx;sc.onerror=csv;document.head.appendChild(sc);
- }
- if(typeof fetchDB==='function'&&navigator.onLine){
-  fetchDB(function(ok){ if(ok){build();} else if(sheetDB&&sheetDB.length){build();} else done('مفيش نت'); });
- }else if(sheetDB&&sheetDB.length){build();}
- else done('مفيش نت');
-};
-</script>
 </body></html>
