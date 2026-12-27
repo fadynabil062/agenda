@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802943827"><meta charset="UTF-8">
+<meta name="app-version" content="1802945827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1869,14 +1869,14 @@ html,body{touch-action:pan-y!important;overscroll-behavior-y:auto!important}
      fresh.forEach(function(c){msgs.push('عميل جديد من التيم: '+(c.name||''));});
      freshEdit.forEach(function(x){msgs.push('طلب تعديل بيان: '+((x.client||{}).name||''));});
      freshDel.forEach(function(x){msgs.push('طلب حذف بيان: '+((x.client||{}).name||''));});
-     new Notification('تنبيه أدمن 🔔',{body:msgs.join('\n')});
+     if(window.adminNotify)window.adminNotify(msgs.join('\n'));
     }
    }catch(e){}
    try{if(typeof renderDB==='function')renderDB(sheetDB);}catch(e){}
   });
  }
  setTimeout(poll,1500);
- setInterval(poll,30000);
+ setInterval(poll,15000);
  var lastPoll=0;
  function pollSoon(){var now=Date.now();if(now-lastPoll<5000)return;lastPoll=now;poll();}
  document.addEventListener('visibilitychange',function(){if(!document.hidden)pollSoon();});
@@ -2024,6 +2024,58 @@ body{min-height:calc(100% + 2px)!important}
   if(!inDB&&top>1)return;
   if(e.cancelable)e.preventDefault();
  },{passive:false,capture:true});
+})();
+</script>
+<style>/* opBarDBOnly */
+body:not(.db-open) .impFloatBar,body:not(.db-open) #delFloatBar{display:none!important}
+</style>
+<script>/* opBarDBOnly */
+setInterval(function(){
+ var b=document.getElementById('lockBox');
+ var inDB=!!(b&&b.classList.contains('db-mode')&&b.style.display!=='none');
+ document.body.classList.toggle('db-open',inDB);
+},200);
+</script>
+<script>/* adminNotifyFix */
+window.adminNotify=function(body){
+ try{if(navigator.vibrate)navigator.vibrate([200,80,200]);}catch(e){}
+ if(window.__doneSound)window.__doneSound();
+ var t=document.createElement('div');
+ t.textContent='🔔 '+body;
+ t.style.cssText='position:fixed;top:14px;left:12px;right:12px;z-index:999999;background:linear-gradient(135deg,rgba(58,45,82,.97),rgba(35,32,40,.97));color:#fff;border:2px solid #8e6cc8;border-radius:16px;padding:16px;font-size:16px;font-weight:bold;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.6);white-space:pre-line';
+ t.onclick=function(){t.remove();};
+ document.body.appendChild(t);
+ setTimeout(function(){t.style.transition='opacity .45s ease,transform .45s ease';t.style.opacity='0';t.style.transform='translateY(-14px)';setTimeout(function(){t.remove();},460);},6000);
+ try{
+  if('Notification' in window&&Notification.permission==='granted'){
+   if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(function(reg){
+     reg.showNotification('تنبيه أدمن 🔔',{body:body,vibrate:[200,80,200]});
+    }).catch(function(){try{new Notification('تنبيه أدمن 🔔',{body:body});}catch(e){}});
+   }else new Notification('تنبيه أدمن 🔔',{body:body});
+  }
+ }catch(e){}
+};
+(function(){
+ var drawer=document.getElementById('adminDrawer');if(!drawer||document.getElementById('notifyBtn'))return;
+ var btn=document.createElement('button');btn.type='button';btn.id='notifyBtn';btn.className='admin-menu-item';
+ function label(){
+  var st=('Notification' in window)?Notification.permission:'غير مدعومة';
+  var txt=st==='granted'?'الإشعارات مفعلة ✓':(st==='denied'?'الإشعارات مرفوضة من الموبايل':'تفعيل إشعارات الأدمن');
+  btn.innerHTML='<span>'+txt+'</span><span>🔔</span>';
+ }
+ label();
+ btn.style.cssText='background:rgba(124,58,237,.18)!important;border:1.5px solid rgba(201,167,255,.55)!important;color:#f0e6ff!important';
+ var logoutBtn=drawer.querySelector('button[onclick="logoutFromDrawer()"]');
+ if(logoutBtn)drawer.insertBefore(btn,logoutBtn);else drawer.appendChild(btn);
+ btn.onclick=function(){
+  if(!('Notification' in window)){window.adminNotify('الموبايل مش داعم إشعارات المتصفح، التنبيه هيظهر جوه البرنامج');return;}
+  Notification.requestPermission().then(function(p){
+   label();
+   if(p==='granted')window.adminNotify('كده الإشعارات اشتغلت، أي حفظ من التيم هيوصلك تنبيه');
+   else window.adminNotify('الإذن لسه مش متفعل، فعّله من إعدادات المتصفح أو البرنامج');
+  }).catch(function(){label();window.adminNotify('معرفتش أطلب الإذن، التنبيه هيظهر جوه البرنامج');});
+ };
 })();
 </script>
 </body></html>
