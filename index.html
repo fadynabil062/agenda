@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802958827"><meta charset="UTF-8">
+<meta name="app-version" content="1802959827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -2103,10 +2103,10 @@ window.adminNotify=function(body){
   btn.style.display=y>400?'flex':'none';btn.classList.toggle('showArrow',y>400);
  },200);
  btn.onclick=function(){
-  var list=document.getElementById(inDB()?'dbList':'list');
-  var card=list&&list.firstElementChild;
-  if(card){card.scrollIntoView({behavior:'smooth',block:'start'});return;}
-  window.scrollTo({top:1,behavior:'smooth'});
+  var b=document.getElementById('lockBox');
+  if(b&&b.scrollTop>0)b.scrollTo({top:0,behavior:'smooth'});
+  if(document.documentElement)document.documentElement.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});
  };
 })();
 </script>
@@ -2134,7 +2134,7 @@ document.addEventListener('click',function(e){
   if(document.getElementById('updateMarker'))return;
   var d=document.createElement('div');
   d.id='updateMarker';
-  d.textContent='تم التحديث ✓ 5';
+  d.textContent='تم التحديث ✓ 6';
   d.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999999;background:#1d3a24;color:#8dffb0;border:1.5px solid #3fae5a;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:bold;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.55)';
   document.body.appendChild(d);
  }
