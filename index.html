@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802959827"><meta charset="UTF-8">
+<meta name="app-version" content="1802960827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -2134,7 +2134,7 @@ document.addEventListener('click',function(e){
   if(document.getElementById('updateMarker'))return;
   var d=document.createElement('div');
   d.id='updateMarker';
-  d.textContent='تم التحديث ✓ 6';
+  d.textContent='تم التحديث ✓ 7';
   d.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999999;background:#1d3a24;color:#8dffb0;border:1.5px solid #3fae5a;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:bold;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.55)';
   document.body.appendChild(d);
  }
@@ -2153,6 +2153,33 @@ body.db-open>#upArrowBtn.showArrow{display:flex!important}
   if(scheduled)return;scheduled=true;
   setTimeout(function(){scheduled=false;try{renderDB(sheetDB);}catch(e){}},250);
  };
+})();
+</script>
+<script>/* sideBackArrow: arrow top side in 3 pages, smooth back to DB, no back button */
+(function(){
+ var pages=[['approvalsView','closeApprovals'],['delApprovalsView','closeDelApprovals'],['recentView','closeRecent']];
+ function setup(){
+  pages.forEach(function(pg){
+   var v=document.getElementById(pg[0]);if(!v)return;
+   v.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.trim()==='رجوع')b.style.display='none';
+   });
+   if(v.querySelector('.sideBackArrow'))return;
+   var a=document.createElement('button');a.type='button';a.className='sideBackArrow';a.textContent='\u2192';
+   a.style.cssText='position:fixed;top:14px;left:14px;z-index:99999;width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,rgba(58,45,82,.95),rgba(29,24,40,.95));color:#e6dcff;border:2px solid #8e6cc8;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 4px rgba(142,108,200,.18);font-size:26px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin:0;padding:0';
+   a.onclick=function(){
+    v.style.transition='transform .45s cubic-bezier(.22,1,.36,1),opacity .45s ease';
+    v.style.transform='translateX(100%)';v.style.opacity='0';
+    setTimeout(function(){
+     if(typeof window[pg[1]]==='function')window[pg[1]]();
+     else v.style.display='none';
+     v.style.transform='';v.style.opacity='';v.style.transition='';
+    },460);
+   };
+   v.appendChild(a);
+  });
+ }
+ setup();setInterval(setup,800);
 })();
 </script>
 </body></html>
