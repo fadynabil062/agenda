@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802955827"><meta charset="UTF-8">
+<meta name="app-version" content="1802956827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -2093,14 +2093,14 @@ window.adminNotify=function(body){
 </script>
 <script>/* upArrowFirstCard */
 (function(){
- var btn=document.createElement('button');btn.type='button';btn.textContent='⬆';
+ var btn=document.createElement('button');btn.type='button';btn.id='upArrowBtn';btn.textContent='⬆';
  btn.style.cssText='position:fixed;bottom:96px;left:16px;z-index:99990;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,rgba(58,45,82,.95),rgba(29,24,40,.95));color:#e6dcff;border:2px solid #8e6cc8;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 4px rgba(142,108,200,.18);font-size:24px;font-weight:bold;display:none;align-items:center;justify-content:center;transition:opacity .3s ease,transform .3s ease';
  document.body.appendChild(btn);
  function inDB(){var b=document.getElementById('lockBox');return b&&b.classList.contains('db-mode')&&b.style.display!=='none';}
  setInterval(function(){
   var b=document.getElementById('lockBox');
   var y=Math.max(window.scrollY||0,(b&&inDB())?b.scrollTop:0);
-  btn.style.display=y>400?'flex':'none';
+  btn.style.display=y>400?'flex':'none';btn.classList.toggle('showArrow',y>400);
  },200);
  btn.onclick=function(){
   var list=document.getElementById(inDB()?'dbList':'list');
@@ -2134,7 +2134,7 @@ document.addEventListener('click',function(e){
   if(document.getElementById('updateMarker'))return;
   var d=document.createElement('div');
   d.id='updateMarker';
-  d.textContent='تم التحديث ✓ 2';
+  d.textContent='تم التحديث ✓ 3';
   d.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999999;background:#1d3a24;color:#8dffb0;border:1.5px solid #3fae5a;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:bold;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.55)';
   document.body.appendChild(d);
  }
@@ -2142,4 +2142,8 @@ document.addEventListener('click',function(e){
  else show();
 })();
 </script>
+<style>/* arrowFix */
+#scrollTopBtn{display:none!important}
+body.db-open>#upArrowBtn.showArrow{display:flex!important}
+</style>
 </body></html>
