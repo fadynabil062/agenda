@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802960827"><meta charset="UTF-8">
+<meta name="app-version" content="1802963827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1389,7 +1389,7 @@ function deleteExternalFirst(ids,btn,label){
  if(acts&&acts.parentNode)acts.parentNode.insertBefore(wrap,acts.nextSibling);else btn.parentNode.insertBefore(wrap,btn.nextSibling);
  var op={i:0,paused:false,stopped:false};
  prog.textContent='تم 0 من '+ids.length;
- pauseBtn.onclick=function(){op.paused=!op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
+ pauseBtn.onclick=function(){op.paused=!op.paused;window.__pauseAll=op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
  stopBtn.onclick=function(){op.stopped=true;op.paused=false;if(typeof wrap!=='undefined'&&wrap){wrap.style.transition='opacity .45s ease,transform .45s ease';wrap.style.opacity='0';wrap.style.transform='translateY(-12px) scale(.98)';setTimeout(function(){wrap.remove();},460);}};
  function waitPaused(){return new Promise(function(res){(function chk(){if(window.__stopAll)op.stopped=true;if((!op.paused&&!window.__pauseAll)||op.stopped)res();else setTimeout(chk,200);})();});}
  function tryDelete(id){
@@ -1470,7 +1470,7 @@ importExcel=async function(inp){
  var __wraps=document.querySelectorAll('.impWrap');var __last=__wraps.length?__wraps[__wraps.length-1]:null;if(__last&&__last!==wrap)__last.parentNode.insertBefore(wrap,__last.nextSibling);else if(acts&&acts.parentNode)acts.parentNode.insertBefore(wrap,acts.nextSibling);else btn.parentNode.insertBefore(wrap,btn.nextSibling);
   var op={paused:false,stopped:false};
   prog.textContent='تم 0 من '+added.length;
-  pauseBtn.onclick=function(){op.paused=!op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
+  pauseBtn.onclick=function(){op.paused=!op.paused;window.__pauseAll=op.paused;pauseBtn.textContent=op.paused?'▶ استئناف':'⏸ إيقاف مؤقت';};
   stopBtn.onclick=function(){op.stopped=true;op.paused=false;if(typeof wrap!=='undefined'&&wrap){wrap.style.transition='opacity .45s ease,transform .45s ease';wrap.style.opacity='0';wrap.style.transform='translateY(-12px) scale(.98)';setTimeout(function(){wrap.remove();},460);}};
   var waitPaused=function(){return new Promise(function(res){(function chk(){if(window.__stopAll)op.stopped=true;if((!op.paused&&!window.__pauseAll)||op.stopped)res();else setTimeout(chk,200);})();});};
   var tryAdd=function(c){
@@ -1488,7 +1488,7 @@ importExcel=async function(inp){
     await tryAdd(c);
     await waitPaused();
     if(op.stopped)return;
-    sheetDB.push(c);
+    if(!sheetDB.some(function(x){return String(x.id)===String(c.id);}))sheetDB.push(c);
     doneI++;
     try{if(doneI%25===0){if(nextI<added.length)localStorage.setItem('pendingOp',JSON.stringify({label:'استيراد',items:added.slice(nextI)}));else localStorage.removeItem('pendingOp');}}catch(e){}
     prog.textContent='تم '+doneI+' من '+added.length;
@@ -1835,7 +1835,9 @@ html,body{touch-action:pan-y!important;overscroll-behavior-y:auto!important}
   try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
  },true);
  function poll(){
-  
+  if(window.__impActive)return;
+  var __opBar=false;document.querySelectorAll('button').forEach(function(b){if(b.textContent.indexOf('إيقاف مؤقت')>-1||b.textContent.indexOf('استئناف')>-1)__opBar=true;});
+  if(__opBar)return;
   if(typeof fetchDB!=='function')return;
   fetchDB(function(ok){
    if(!ok||typeof sheetDB==='undefined')return;
@@ -1867,7 +1869,7 @@ html,body{touch-action:pan-y!important;overscroll-behavior-y:auto!important}
     if(navigator.setAppBadge)navigator.setAppBadge(n);
     var el=document.getElementById('recentCount');if(el)el.textContent=n;
    }catch(e){}
-   if(window.__doneSound)window.__doneSound();
+   if(fresh.length&&window.__doneSound)window.__doneSound();
    try{
     if('Notification' in window&&Notification.permission==='granted'){
      var msgs=[];
@@ -2134,7 +2136,7 @@ document.addEventListener('click',function(e){
   if(document.getElementById('updateMarker'))return;
   var d=document.createElement('div');
   d.id='updateMarker';
-  d.textContent='تم التحديث ✓ 7';
+  d.textContent='تم التحديث ✓ 10';
   d.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999999;background:#1d3a24;color:#8dffb0;border:1.5px solid #3fae5a;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:bold;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.55)';
   document.body.appendChild(d);
  }
@@ -2166,7 +2168,8 @@ body.db-open>#upArrowBtn.showArrow{display:flex!important}
    });
    if(v.querySelector('.sideBackArrow'))return;
    var a=document.createElement('button');a.type='button';a.className='sideBackArrow';a.textContent='\u2192';
-   a.style.cssText='position:fixed;top:14px;left:14px;z-index:99999;width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,rgba(58,45,82,.95),rgba(29,24,40,.95));color:#e6dcff;border:2px solid #8e6cc8;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 4px rgba(142,108,200,.18);font-size:26px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin:0;padding:0';
+   var h=v.querySelector('h2');if(h)h.style.paddingLeft='72px';
+   a.style.cssText='position:absolute;top:'+(h?h.offsetTop:14)+'px;left:'+(h?h.offsetLeft:14)+'px;z-index:99999;width:56px;height:'+(h?h.offsetHeight:54)+'px;border-radius:16px;background:linear-gradient(135deg,rgba(58,45,82,.95),rgba(29,24,40,.95));color:#e6dcff;border:2px solid #8e6cc8;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 4px rgba(142,108,200,.18);font-size:26px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin:0;padding:0';
    a.onclick=function(){
     v.style.transition='transform .45s cubic-bezier(.22,1,.36,1),opacity .45s ease';
     v.style.transform='translateX(100%)';v.style.opacity='0';
@@ -2180,6 +2183,61 @@ body.db-open>#upArrowBtn.showArrow{display:flex!important}
   });
  }
  setup();setInterval(setup,800);
+})();
+</script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>/* instantSaveAlert: notify admin the moment save is pressed, before external DB */
+(function(){
+ var topic='agenda-fady-5682-save-alert-x7k9';
+ var myId=localStorage.getItem('deviceId');
+ if(!myId){myId='d'+Date.now()+Math.random().toString(36).slice(2,8);try{localStorage.setItem('deviceId',myId);}catch(e){}}
+ var client=null,queue=[];
+ function connect(){
+  if(client||typeof mqtt==='undefined')return;
+  try{
+   client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'agenda_'+myId,keepalive:30,reconnectPeriod:3000});
+   client.on('connect',function(){
+    client.subscribe(topic);
+    queue.forEach(function(m){client.publish(topic,m);});queue=[];
+   });
+   client.on('message',function(t,payload){
+    try{
+     var m=JSON.parse(payload.toString());
+     if(m.from===myId)return;
+     if(!(localStorage.getItem('adminDevice')||localStorage.getItem('agendaAdmin')))return;
+     if(window.__doneSound)window.__doneSound();
+     if(window.adminNotify)window.adminNotify('حد من التيم ضغط حفظ دلوقتي'+(m.name?': '+m.name:''));
+    }catch(e){}
+   });
+  }catch(e){}
+ }
+ connect();setInterval(connect,5000);
+ document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('#saveBtn'):null;if(!b)return;
+  var nameEl=document.getElementById('name');
+  var msg=JSON.stringify({from:myId,name:nameEl?nameEl.value:'',at:Date.now()});
+  connect();
+  if(client&&client.connected)client.publish(topic,msg);
+  else queue.push(msg);
+ },true);
+})();
+</script>
+<script>/* headsUpNotify: WhatsApp-style system notification when app is in background */
+(function(){
+ var orig=window.adminNotify;
+ window.adminNotify=function(body){
+  if(orig)orig(body);
+  try{
+   if(!document.hidden)return;
+   if(!('Notification' in window)||Notification.permission!=='granted')return;
+   var opts={body:body,tag:'agenda-save-'+Date.now(),renotify:true,vibrate:[200,80,200],silent:false};
+   if('serviceWorker' in navigator&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(function(reg){return reg.showNotification('تسجيل العملاء WE',opts);}).catch(function(){try{new Notification('تسجيل العملاء WE',opts);}catch(e){}});
+   }else{
+    try{new Notification('تسجيل العملاء WE',opts);}catch(e){}
+   }
+  }catch(e){}
+ };
 })();
 </script>
 </body></html>
