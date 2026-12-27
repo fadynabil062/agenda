@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="1802951827"><meta charset="UTF-8">
+<meta name="app-version" content="1802953827"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -1306,6 +1306,9 @@ window.makeBackupExcel=function(){
 <script>
 /* externalFirst: external DB first, then internal */
 function sendExternalFast(data){
+ if(window.__pauseAll&&!window.__stopAll){
+  return new Promise(function(res){(function chk(){if(!window.__pauseAll||window.__stopAll)res();else setTimeout(chk,200);})();}).then(function(){return sendExternalFast(data);});
+ }
  return new Promise(function(res,rej){
   if(!navigator.onLine){rej(new Error('offline'));return;}
   var fd=new FormData();fd.append('payload',JSON.stringify(data));
@@ -1413,7 +1416,7 @@ function deleteExternalFirst(ids,btn,label){
   }
   var workers=[];for(var w=0;w<Math.min(10,ids.length);w++)workers.push(workerDel());
   await Promise.all(workers);
-  (typeof wrap!=='undefined'&&wrap?wrap.remove():bar.remove());if(!op.stopped)showOpMsg('تم إنجاز المهمة ✓',500);btn.textContent=label;hideSelBars();renderDB(sheetDB);render();
+  (typeof wrap!=='undefined'&&wrap?wrap.remove():bar.remove());if(!op.stopped){showOpMsg('تم إنجاز المهمة ✓',500);if(window.__doneSound)window.__doneSound();}btn.textContent=label;hideSelBars();renderDB(sheetDB);render();
  })();
 }
 </script>
@@ -2047,7 +2050,6 @@ setInterval(function(){
 <script>/* adminNotifyFix */
 window.adminNotify=function(body){
  try{if(navigator.vibrate)navigator.vibrate([200,80,200]);}catch(e){}
- if(window.__doneSound)window.__doneSound();
  var t=document.createElement('div');
  t.textContent='🔔 '+body;
  t.style.cssText='position:fixed;top:14px;left:12px;right:12px;z-index:999999;background:linear-gradient(135deg,rgba(58,45,82,.97),rgba(35,32,40,.97));color:#fff;border:2px solid #8e6cc8;border-radius:16px;padding:16px;font-size:16px;font-weight:bold;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.6);white-space:pre-line';
@@ -2115,5 +2117,13 @@ document.addEventListener('click',function(e){
  else if(t==='⏹ إيقاف'||t.indexOf('⏹')===0){window.__stopAll=true;window.__pauseAll=false;}
  else if(t.indexOf('استيراد')>-1||t.indexOf('حذف بيانات')>-1||t.indexOf('حذف المحدد')>-1||t.indexOf('استرجاع')>-1){window.__stopAll=false;window.__pauseAll=false;}
 },true);
+</script>
+<script>/* soundThrottle */
+(function(){
+ var orig=window.__doneSound,last=0;
+ if(orig)window.__doneSound=function(){
+  var now=Date.now();if(now-last<4000)return;last=now;orig();
+ };
+})();
 </script>
 </body></html>
