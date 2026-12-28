@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<meta name="app-version" content="108"><meta charset="UTF-8"><style>/* noWhiteFlash */html{background:#17141f!important;color-scheme:dark}body{background:#17141f!important}</style>
+<meta name="app-version" content="1803061827"><meta charset="UTF-8"><style>/* noWhiteFlash */html{background:#17141f!important;color-scheme:dark}body{background:#17141f!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5B2D90"><link rel="icon" href="icon.png">
 
@@ -35,10 +35,10 @@
   if(window.__inPreview)return;
   if(window.__updDone)return;window.__updDone=1;
   var saved=null,sv='0';
-  try{saved=localStorage.getItem('agendaHtml');sv=localStorage.getItem('agendaHtmlVer')||'0';if(String(sv).length>3){saved=null;sv='0';localStorage.removeItem('agendaHtml');localStorage.removeItem('agendaHtmlVer');}}catch(e){}
+  try{saved=localStorage.getItem('agendaHtml');sv=localStorage.getItem('agendaHtmlVer')||'0';}catch(e){}
   function useSaved(){if(saved&&sv>cur)applyHtml(saved,sv);}
   useSaved();if(!navigator.onLine)return;
-  fetch('https://fadynabil062.github.io/agenda/index108.html?v='+Date.now(),{cache:'no-store'})
+  fetch('https://fadynabil062.github.io/agenda/?v='+Date.now(),{cache:'no-store'})
   .then(function(r){return r.text();}).then(function(t){
    var m=t.match(/name="app-version" content="(\d+)"/);
    if(m&&m[1]>cur&&m[1]>sv){try{localStorage.setItem('agendaHtml',t);localStorage.setItem('agendaHtmlVer',m[1]);}catch(e){} applyHtml(t,m[1]);}
@@ -3345,57 +3345,36 @@ window.addEventListener('pageshow',function(){
  }
 })();
 </script>
-<script>/* clearInternalIfExternalEmpty107 */
+<script>/* unlinkDB108: internal independent, delete internal only */
 (function(){
- var done=false;
- function real(c){return c&&c.name!=='__REQ__'&&c.name!=='__DELREQ__'&&(String(c.name||'').trim()||String(c.landline||'').trim()||String(c.phone||'').trim());}
- function check(){
-  if(done)return;
-  var dv=document.getElementById('dbView'),lb=document.getElementById('lockBox');
-  if(!dv||!lb||dv.style.display==='none'||lb.style.display==='none')return;
-  done=true;
-  var cb='cb107_'+Date.now();
-  window[cb]=function(db){
-   try{delete window[cb];}catch(e){}
-   var ext=(db||[]).filter(real);
-   if(ext.length===0&&(sheetDB||[]).length){
-    var ids={};sheetDB.forEach(function(c){ids[String(c.id)]=1;});
-    sheetDB=[];approvals=[];deleteApprovals=[];
-    try{localStorage.setItem('dbCache','[]');}catch(e){}
-    try{setClients(getClients().filter(function(c){return !ids[String(c.id)];}));}catch(e){}
-    var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: 0';
-    if(typeof renderDB==='function')renderDB(sheetDB);
-    if(typeof render==='function')render();
-   }
-  };
-  var sc=document.createElement('script');sc.src=SHEET_URL+'?callback='+cb+'&t='+Date.now();document.body.appendChild(sc);
- }
- setInterval(check,2000);
-})();
-</script>
-
-<script>/* emptyDBInstant108: final override, no counter, no waiting */
-(function(){
- function killBars(){['delFloatBar','opBar','noDataWrap'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});window.__activeOp=false;}
- function emptyNow(btn,label){
-  var ids=[];try{ids=(sheetDB||[]).map(function(c){return String(c.id);});}catch(e){}
-  try{sendSheet({action:'deleteAll'});}catch(e){}
-  try{if(ids.length)sendSheet({action:'deleteMany',ids:ids});}catch(e){}
-  try{sheetDB=[];approvals=[];deleteApprovals=[];}catch(e){}
+ window.__unlinkedDB=true;
+ /* stop external overwriting internal */
+ window.fetchDB=function(cb){if(cb)cb(false);};
+ var origSplit=window.splitDB;
+ window.splitDB=function(db){
+  /* ignore external data while unlinked, keep internal as-is */
+  if(typeof updateReqBadge==='function')updateReqBadge();
+ };
+ window.loadDB=function(){
+  if(!(sheetDB&&sheetDB.length)){
+   try{var cached=JSON.parse(localStorage.getItem('dbCache')||'[]');
+    sheetDB=(cached||[]).filter(function(c){return c&&c.name!=='__REQ__'&&c.name!=='__DELREQ__';});
+   }catch(e){}
+  }
+  if(typeof renderDB==='function')renderDB(sheetDB);
+ };
+ /* delete internal only, instant, no external */
+ window.deleteAllDB=function(btn){
+  var ids={};(sheetDB||[]).forEach(function(c){ids[String(c.id)]=1;});
+  var n=(sheetDB||[]).length;
+  sheetDB=[];approvals=[];deleteApprovals=[];
   try{localStorage.setItem('dbCache','[]');}catch(e){}
-  try{localStorage.removeItem('pendingSheet');}catch(e){}
-  try{setClients([]);}catch(e){}
-  killBars();
+  try{setClients(getClients().filter(function(c){return !ids[String(c.id)];}));}catch(e){}
   var dc=document.getElementById('dbCount');if(dc)dc.textContent='عدد العملاء في قاعدة البيانات: 0';
-  var dl=document.getElementById('dbList');if(dl)dl.innerHTML='';
-  try{if(typeof renderDB==='function')renderDB([]);}catch(e){}
-  try{if(typeof render==='function')render();}catch(e){}
-  try{if(typeof hideSelBars==='function')hideSelBars();}catch(e){}
-  if(btn){btn.dataset.confirm='';btn._op=null;btn.textContent='اتفضت ✓ العدد 0';setTimeout(function(){btn.textContent=label;},2000);}
-  if(navigator.vibrate)navigator.vibrate(120);
- }
- window.deleteAllDB=function(btn){emptyNow(btn,'حذف بيانات قاعده العملاء');};
- window.deleteAll=function(btn){emptyNow(btn,'حذف كل البيانات');};
+  if(typeof renderDB==='function')renderDB(sheetDB);
+  if(typeof render==='function')render();
+  if(btn){btn.textContent='اتحذف '+n+' من الداخلية ✓';setTimeout(function(){btn.textContent='حذف بيانات قاعده العملاء';},4000);}
+ };
 })();
 </script>
 </body></html>
